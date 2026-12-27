@@ -1,0 +1,491 @@
+diff --git a/src/app/set/[id]/study/adaptive/page.tsx b/src/app/set/[id]/study/adaptive/page.tsx
+index e3278ea..91a0178 100644
+--- a/src/app/set/[id]/study/adaptive/page.tsx
++++ b/src/app/set/[id]/study/adaptive/page.tsx
+@@ -4,8 +4,8 @@ import { T } from "@/lib/i18n"
+ 
+ import { useParams, useRouter, useSearchParams } from "next/navigation"
+ import { api } from "@/lib/trpc-provider"
++import { useStudyCards } from "@/hooks/useStudyCards"
+ import { useStudyEngine } from "@/hooks/useStudyEngine"
+-import { filterCardsByRemembered } from "@/lib/local-storage"
+ import { Header } from "@/components/layout/Header"
+ import { BottomNav } from "@/components/layout/BottomNav"
+ import { ProgressBar } from "@/components/study/ProgressBar"
+@@ -13,7 +13,7 @@ import { ClozeCard } from "@/components/study/ClozeCard"
+ import { Button } from "@/components/ui/Button"
+ import { MathText } from "@/components/ui/MathText"
+ import { SpeakerButton } from "@/components/ui/SpeakerButton"
+-import { useMemo, useState } from "react"
++import { useState } from "react"
+ import { CheckCircle2, XCircle, Sparkles, RotateCw, ChevronRight } from "lucide-react"
+ 
+ export default function AdaptiveStudyPage() {
+@@ -21,9 +21,8 @@ export default function AdaptiveStudyPage() {
+   const router = useRouter()
+   const searchParams = useSearchParams()
+   const rememberedFilter = (searchParams.get("remembered") ?? "all") as "all" | "0" | "1" | "2" | "3"
++  const { cards, isLoading } = useStudyCards(id, rememberedFilter)
+   
+-  const { data: set } = api.sets.getById.useQuery({ id })
+-  const { data: cardProgress = {} } = api.cardProgress.getBySet.useQuery({ setId: id })
+   const { data: srsProgress = {} } = api.cardProgress.getSrsBySet.useQuery({ setId: id })
+   const utils = api.useUtils()
+ 
+@@ -35,10 +34,6 @@ export default function AdaptiveStudyPage() {
+     },
+   })
+ 
+-  const cards = useMemo(
+-    () => filterCardsByRemembered(set?.cards ?? [], cardProgress, rememberedFilter),
+-    [set?.cards, cardProgress, rememberedFilter],
+-  )
+   
+   const engine = useStudyEngine(cards, srsProgress)
+   const [flipped, setFlipped] = useState(false)
+@@ -70,7 +65,7 @@ export default function AdaptiveStudyPage() {
+       <div className="flex min-h-screen-safe flex-col">
+         <Header />
+         <main className="flex flex-1 items-center justify-center px-4">
+-          <p className="text-slate-500"><T k="No cards in this set" /></p>
++          <p className="text-slate-500">{isLoading ? "Đang tải…" : <T k="No cards in this set" />}</p>
+         </main>
+         <BottomNav />
+       </div>
+diff --git a/src/app/set/[id]/study/flashcard/page.tsx b/src/app/set/[id]/study/flashcard/page.tsx
+index 3a1a815..b676e5b 100644
+--- a/src/app/set/[id]/study/flashcard/page.tsx
++++ b/src/app/set/[id]/study/flashcard/page.tsx
+@@ -4,9 +4,10 @@ import { T } from "@/lib/i18n"
+ 
+ import { useParams, useRouter, useSearchParams } from "next/navigation"
+ import { api } from "@/lib/trpc-provider"
++import { useStudyCards } from "@/hooks/useStudyCards"
+ import { useStudyEngine } from "@/hooks/useStudyEngine"
+ import { useTimer } from "@/hooks/useTimer"
+-import { updateSetProgress, filterCardsByRemembered, getAutoplaySetting, saveAutoplaySetting } from "@/lib/local-storage"
++import { updateSetProgress, getAutoplaySetting, saveAutoplaySetting } from "@/lib/local-storage"
+ import { getButtonPreviews } from "@/lib/srs"
+ import type { SrsCard, SrsRating } from "@/lib/srs"
+ import { Header } from "@/components/layout/Header"
+@@ -15,7 +16,7 @@ import { ProgressBar } from "@/components/study/ProgressBar"
+ import { Button } from "@/components/ui/Button"
+ import { MathText } from "@/components/ui/MathText"
+ import { SpeakerButton } from "@/components/ui/SpeakerButton"
+-import { useEffect, useRef, useState, useMemo, useCallback } from "react"
++import { useEffect, useRef, useState, useCallback } from "react"
+ import { RotateCw, CheckCircle2, XCircle, Sparkles, Volume2, VolumeX, ChevronRight } from "lucide-react"
+ 
+ const DEFAULT_SRS_CARD: SrsCard = {
+@@ -29,9 +30,8 @@ export default function FlashcardPage() {
+   const { id } = useParams<{ id: string }>()
+   const router = useRouter()
+   const searchParams = useSearchParams()
+-  const { data: set } = api.sets.getById.useQuery({ id })
+   const rememberedFilter = (searchParams.get("remembered") ?? "all") as "all" | "0" | "1" | "2" | "3"
+-  const { data: cardProgress = {} } = api.cardProgress.getBySet.useQuery({ setId: id })
++  const { cards, isLoading } = useStudyCards(id, rememberedFilter)
+   const { data: srsProgress = {} } = api.cardProgress.getSrsBySet.useQuery({ setId: id })
+   const utils = api.useUtils()
+ 
+@@ -43,10 +43,6 @@ export default function FlashcardPage() {
+     },
+   })
+ 
+-  const cards = useMemo(
+-    () => filterCardsByRemembered(set?.cards ?? [], cardProgress, rememberedFilter),
+-    [set?.cards, cardProgress, rememberedFilter],
+-  )
+   const engine = useStudyEngine(cards)
+   const timer = useTimer()
+   const [flipped, setFlipped] = useState(false)
+@@ -174,7 +170,7 @@ export default function FlashcardPage() {
+       <div className="flex min-h-screen-safe flex-col">
+         <Header />
+         <main className="flex flex-1 items-center justify-center px-4">
+-          <p className="text-slate-500"><T k="No cards in this set" /></p>
++          <p className="text-slate-500">{isLoading ? "Đang tải…" : <T k="No cards in this set" />}</p>
+         </main>
+         <BottomNav />
+       </div>
+diff --git a/src/app/set/[id]/study/learn/page.tsx b/src/app/set/[id]/study/learn/page.tsx
+index a6f7016..493d226 100644
+--- a/src/app/set/[id]/study/learn/page.tsx
++++ b/src/app/set/[id]/study/learn/page.tsx
+@@ -4,9 +4,11 @@ import { T } from "@/lib/i18n"
+ 
+ import { useParams, useRouter, useSearchParams } from "next/navigation"
+ import { api } from "@/lib/trpc-provider"
++import { isDefinitionCorrect } from "@/lib/answer-check"
++import { useStudyCards } from "@/hooks/useStudyCards"
+ import { useStudyEngine } from "@/hooks/useStudyEngine"
+ import { useTimer } from "@/hooks/useTimer"
+-import { updateSetProgress, filterCardsByRemembered } from "@/lib/local-storage"
++import { updateSetProgress } from "@/lib/local-storage"
+ import { Header } from "@/components/layout/Header"
+ import { BottomNav } from "@/components/layout/BottomNav"
+ import { ProgressBar } from "@/components/study/ProgressBar"
+@@ -14,40 +16,20 @@ import { Button } from "@/components/ui/Button"
+ import { Input } from "@/components/ui/Input"
+ import { MathText } from "@/components/ui/MathText"
+ import { SpeakerButton } from "@/components/ui/SpeakerButton"
+-import { useEffect, useRef, useState, useMemo } from "react"
++import { useEffect, useRef, useState } from "react"
+ import { CheckCircle2, XCircle, Sparkles, RotateCw } from "lucide-react"
+ 
+-function normalize(str: string) {
+-  return str.toLowerCase().trim().replace(/\s+/g, " ")
+-}
+-
+-function isCorrect(userAnswer: string, correctAnswer: string) {
+-  const a = normalize(userAnswer)
+-  const b = normalize(correctAnswer)
+-  if (a === b) return true
+-  if (a.includes(b) || b.includes(a)) return true
+-  const aWords = a.split(" ")
+-  const bWords = b.split(" ")
+-  const common = aWords.filter((w) => bWords.includes(w)).length
+-  return common >= Math.min(aWords.length, bWords.length) * 0.7
+-}
+-
+ export default function LearnPage() {
+   const { id } = useParams<{ id: string }>()
+   const router = useRouter()
+   const searchParams = useSearchParams()
+-  const { data: set } = api.sets.getById.useQuery({ id })
+   const rememberedFilter = (searchParams.get("remembered") ?? "all") as "all" | "0" | "1" | "2" | "3"
+-  const { data: cardProgress = {} } = api.cardProgress.getBySet.useQuery({ setId: id })
++  const { cards, isLoading } = useStudyCards(id, rememberedFilter)
+   const utils = api.useUtils()
+   const practiceMutation = api.cardProgress.practice.useMutation({
+     meta: { savesProgress: true },
+     onSuccess: () => utils.cardProgress.getBySet.invalidate({ setId: id }),
+   })
+-  const cards = useMemo(
+-    () => filterCardsByRemembered(set?.cards ?? [], cardProgress, rememberedFilter),
+-    [set?.cards, cardProgress, rememberedFilter],
+-  )
+   const engine = useStudyEngine(cards)
+   const timer = useTimer()
+   const [answer, setAnswer] = useState("")
+@@ -79,7 +61,7 @@ export default function LearnPage() {
+ 
+   function handleSubmit(e: React.FormEvent) {
+     e.preventDefault()
+-    const correct = isCorrect(answer, engine.currentCard?.definition ?? "")
++    const correct = isDefinitionCorrect(answer, engine.currentCard?.definition ?? "")
+     setLastCorrect(correct)
+     setShowResult(true)
+   }
+@@ -102,7 +84,7 @@ export default function LearnPage() {
+       <div className="flex min-h-screen-safe flex-col">
+         <Header />
+         <main className="flex flex-1 items-center justify-center px-4">
+-          <p className="text-slate-500"><T k="No cards in this set" /></p>
++          <p className="text-slate-500">{isLoading ? "Đang tải…" : <T k="No cards in this set" />}</p>
+         </main>
+         <BottomNav />
+       </div>
+diff --git a/src/app/set/[id]/study/match/page.tsx b/src/app/set/[id]/study/match/page.tsx
+index 144cd48..b741cc9 100644
+--- a/src/app/set/[id]/study/match/page.tsx
++++ b/src/app/set/[id]/study/match/page.tsx
+@@ -4,11 +4,12 @@ import { T } from "@/lib/i18n"
+ 
+ import { useParams, useRouter, useSearchParams } from "next/navigation"
+ import { api } from "@/lib/trpc-provider"
++import { useStudyCards } from "@/hooks/useStudyCards"
+ import { Header } from "@/components/layout/Header"
+ import { BottomNav } from "@/components/layout/BottomNav"
+ import { Button } from "@/components/ui/Button"
+-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+-import { updateSetProgress, filterCardsByRemembered } from "@/lib/local-storage"
++import { useCallback, useEffect, useRef, useState } from "react"
++import { updateSetProgress } from "@/lib/local-storage"
+ import { shuffleArray } from "@/lib/utils"
+ import { Sparkles, RotateCw, Clock } from "lucide-react"
+ 
+@@ -33,18 +34,13 @@ export default function MatchPage() {
+   const { id } = useParams<{ id: string }>()
+   const router = useRouter()
+   const searchParams = useSearchParams()
+-  const { data: set } = api.sets.getById.useQuery({ id })
+   const rememberedFilter = (searchParams.get("remembered") ?? "all") as "all" | "0" | "1" | "2" | "3"
+-  const { data: cardProgress = {} } = api.cardProgress.getBySet.useQuery({ setId: id })
++  const { cards: cardItems, isLoading } = useStudyCards(id, rememberedFilter)
+   const utils = api.useUtils()
+   const practiceMutation = api.cardProgress.practice.useMutation({
+     meta: { savesProgress: true },
+     onSuccess: () => utils.cardProgress.getBySet.invalidate({ setId: id }),
+   })
+-  const cardItems = useMemo(
+-    () => filterCardsByRemembered(set?.cards ?? [], cardProgress, rememberedFilter),
+-    [set?.cards, cardProgress, rememberedFilter],
+-  )
+   const [gameCards, setGameCards] = useState<MatchCard[]>([])
+   const [selectedId, setSelectedId] = useState<string | null>(null)
+   const [matchedIds, setMatchedIds] = useState<Set<string>>(new Set())
+@@ -124,6 +120,8 @@ export default function MatchPage() {
+           </span>
+         </div>
+ 
++        {isLoading && <p className="text-center text-slate-500">Đang tải…</p>}
++
+         {isComplete ? (
+           <div className="flex flex-col items-center justify-center py-16">
+             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-emerald-500 shadow-lg">
+diff --git a/src/app/set/[id]/study/quiz/page.tsx b/src/app/set/[id]/study/quiz/page.tsx
+index 9a34725..4210690 100644
+--- a/src/app/set/[id]/study/quiz/page.tsx
++++ b/src/app/set/[id]/study/quiz/page.tsx
+@@ -4,11 +4,12 @@ import { T } from "@/lib/i18n"
+ 
+ import { useParams, useRouter, useSearchParams } from "next/navigation"
+ import { api } from "@/lib/trpc-provider"
++import { useStudyCards } from "@/hooks/useStudyCards"
+ import { Header } from "@/components/layout/Header"
+ import { BottomNav } from "@/components/layout/BottomNav"
+ import { Button } from "@/components/ui/Button"
+ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+-import { updateSetProgress, filterCardsByRemembered } from "@/lib/local-storage"
++import { updateSetProgress } from "@/lib/local-storage"
+ import { shuffleArray } from "@/lib/utils"
+ import { CheckCircle2, XCircle, Sparkles, RotateCw } from "lucide-react"
+ 
+@@ -34,18 +35,13 @@ export default function QuizPage() {
+   const { id } = useParams<{ id: string }>()
+   const router = useRouter()
+   const searchParams = useSearchParams()
+-  const { data: set } = api.sets.getById.useQuery({ id })
+   const rememberedFilter = (searchParams.get("remembered") ?? "all") as "all" | "0" | "1" | "2" | "3"
+-  const { data: cardProgress = {} } = api.cardProgress.getBySet.useQuery({ setId: id })
++  const { cards: cardItems, isLoading } = useStudyCards(id, rememberedFilter)
+   const utils = api.useUtils()
+   const practiceMutation = api.cardProgress.practice.useMutation({
+     meta: { savesProgress: true },
+     onSuccess: () => utils.cardProgress.getBySet.invalidate({ setId: id }),
+   })
+-  const cardItems = useMemo(
+-    () => filterCardsByRemembered(set?.cards ?? [], cardProgress, rememberedFilter),
+-    [set?.cards, cardProgress, rememberedFilter],
+-  )
+   const [currentQ, setCurrentQ] = useState(0)
+   const [selected, setSelected] = useState<string | null>(null)
+   const [correct, setCorrect] = useState(0)
+@@ -98,7 +94,7 @@ export default function QuizPage() {
+       <div className="flex min-h-screen-safe flex-col">
+         <Header />
+         <main className="flex flex-1 items-center justify-center px-4">
+-          <p className="text-slate-500"><T k="No cards in this set" /></p>
++          <p className="text-slate-500">{isLoading ? "Đang tải…" : <T k="No cards in this set" />}</p>
+         </main>
+         <BottomNav />
+       </div>
+diff --git a/src/app/set/[id]/study/spell/page.tsx b/src/app/set/[id]/study/spell/page.tsx
+index e87225f..add6c23 100644
+--- a/src/app/set/[id]/study/spell/page.tsx
++++ b/src/app/set/[id]/study/spell/page.tsx
+@@ -4,9 +4,10 @@ import { T } from "@/lib/i18n"
+ 
+ import { useParams, useRouter, useSearchParams } from "next/navigation"
+ import { api } from "@/lib/trpc-provider"
++import { useStudyCards } from "@/hooks/useStudyCards"
+ import { useStudyEngine } from "@/hooks/useStudyEngine"
+ import { useTimer } from "@/hooks/useTimer"
+-import { updateSetProgress, filterCardsByRemembered } from "@/lib/local-storage"
++import { updateSetProgress } from "@/lib/local-storage"
+ import { Header } from "@/components/layout/Header"
+ import { BottomNav } from "@/components/layout/BottomNav"
+ import { ProgressBar } from "@/components/study/ProgressBar"
+@@ -15,25 +16,20 @@ import { Input } from "@/components/ui/Input"
+ import { MathText } from "@/components/ui/MathText"
+ import { SpeakerButton } from "@/components/ui/SpeakerButton"
+ import { useAudio } from "@/hooks/useAudio"
+-import { useEffect, useRef, useState, useMemo } from "react"
++import { useEffect, useRef, useState } from "react"
+ import { CheckCircle2, XCircle, Sparkles, RotateCw, Volume2 } from "lucide-react"
+ 
+ export default function SpellPage() {
+   const { id } = useParams<{ id: string }>()
+   const router = useRouter()
+   const searchParams = useSearchParams()
+-  const { data: set } = api.sets.getById.useQuery({ id })
+   const rememberedFilter = (searchParams.get("remembered") ?? "all") as "all" | "0" | "1" | "2" | "3"
+-  const { data: cardProgress = {} } = api.cardProgress.getBySet.useQuery({ setId: id })
++  const { cards, isLoading } = useStudyCards(id, rememberedFilter)
+   const utils = api.useUtils()
+   const practiceMutation = api.cardProgress.practice.useMutation({
+     meta: { savesProgress: true },
+     onSuccess: () => utils.cardProgress.getBySet.invalidate({ setId: id }),
+   })
+-  const cards = useMemo(
+-    () => filterCardsByRemembered(set?.cards ?? [], cardProgress, rememberedFilter),
+-    [set?.cards, cardProgress, rememberedFilter],
+-  )
+   const engine = useStudyEngine(cards)
+   const timer = useTimer()
+   const { play } = useAudio()
+@@ -95,7 +91,7 @@ export default function SpellPage() {
+       <div className="flex min-h-screen-safe flex-col">
+         <Header />
+         <main className="flex flex-1 items-center justify-center px-4">
+-          <p className="text-slate-500"><T k="No cards in this set" /></p>
++          <p className="text-slate-500">{isLoading ? "Đang tải…" : <T k="No cards in this set" />}</p>
+         </main>
+         <BottomNav />
+       </div>
+diff --git a/src/hooks/useStudyCards.ts b/src/hooks/useStudyCards.ts
+new file mode 100644
+index 0000000..14a8bcb
+--- /dev/null
++++ b/src/hooks/useStudyCards.ts
+@@ -0,0 +1,39 @@
++"use client"
++
++import { useEffect, useMemo, useState } from "react"
++import { api } from "@/lib/trpc-provider"
++import { filterCardsByRemembered } from "@/lib/local-storage"
++import type { RememberedFilter } from "@/types"
++
++/**
++ * Bộ thẻ của một lượt học. Danh sách được chốt một lần, sau khi tiến độ mới nhất đã tải xong,
++ * nên trả lời trong lúc học không làm bộ thẻ bị lọc lại hay xáo lại.
++ */
++export function useStudyCards(setId: string, filter: RememberedFilter) {
++  const setQuery = api.sets.getById.useQuery({ id: setId })
++  const progressQuery = api.cardProgress.getBySet.useQuery({ setId })
++  const [snapshot, setSnapshot] = useState<{ key: string; ids: Set<string> } | null>(null)
++
++  const key = `${setId}:${filter}`
++  const cards = setQuery.data?.cards
++  // Bộ lọc cần tiến độ tải lại sau khi mở trang, không dùng bản cũ trong cache.
++  const fresh = progressQuery.isFetchedAfterMount ? progressQuery.data : undefined
++
++  useEffect(() => {
++    const progress = filter === "all" ? {} : fresh
++    if (!cards || !progress || snapshot?.key === key) return
++    setSnapshot({ key, ids: new Set(filterCardsByRemembered(cards, progress, filter).map((c) => c.id)) })
++  }, [cards, fresh, filter, key, snapshot?.key])
++
++  const ready = snapshot?.key === key
++  const studyCards = useMemo(
++    () => (ready ? (cards ?? []).filter((c) => snapshot.ids.has(c.id)) : []),
++    [ready, cards, snapshot],
++  )
++
++  return {
++    set: setQuery.data,
++    cards: studyCards,
++    isLoading: !ready && !setQuery.isError && !(filter !== "all" && progressQuery.isError),
++  }
++}
+diff --git a/src/lib/answer-check.test.ts b/src/lib/answer-check.test.ts
+index 4786aa6..31e59e1 100644
+--- a/src/lib/answer-check.test.ts
++++ b/src/lib/answer-check.test.ts
+@@ -1,39 +1,32 @@
+-import { describe, it, expect } from "vitest"
++import { describe, expect, it } from "vitest"
++import { isDefinitionCorrect } from "./answer-check"
+ 
+-// adapted from learn/page.tsx
+-function normalize(str: string) {
+-  return str.toLowerCase().trim().replace(/\s+/g, " ")
+-}
+-
+-function isCorrect(userAnswer: string, correctAnswer: string) {
+-  const a = normalize(userAnswer)
+-  const b = normalize(correctAnswer)
+-  if (a === b) return true
+-  if (a.includes(b) || b.includes(a)) return true
+-  const aWords = a.split(" ")
+-  const bWords = b.split(" ")
+-  const common = aWords.filter((w) => bWords.includes(w)).length
+-  return common >= Math.min(aWords.length, bWords.length) * 0.7
+-}
+-
+-describe("answer checking", () => {
+-  it("exact match", () => {
+-    expect(isCorrect("A lightweight JavaScript representation of the real DOM", "A lightweight JavaScript representation of the real DOM")).toBe(true)
+-  })
+-
+-  it("case insensitive", () => {
+-    expect(isCorrect("Water", "water")).toBe(true)
+-  })
+-
+-  it("partial match by inclusion", () => {
+-    expect(isCorrect("lightweight JavaScript representation", "A lightweight JavaScript representation of the real DOM")).toBe(true)
+-  })
+-
+-  it("70% word overlap", () => {
+-    expect(isCorrect("lightweight JavaScript representation of the DOM", "A lightweight JavaScript representation of the real DOM")).toBe(true)
++describe("chấm nghĩa ở chế độ Learn", () => {
++  it.each([
++    ["ăn", "ăn"],
++    ["  Ăn. ", "ăn"],
++    ["mua bán", "giao dịch, mua bán"],
++    ["mua bán, giao dịch", "giao dịch, mua bán"],
++    ["nước lọc", "nước suối / nước lọc"],
++    ["chạy", "chạy (bộ)"],
++    ["chạy bộ", "chạy (bộ)"],
++    ["hòa bình", "hoà bình"],
++    ["ăn".normalize("NFD"), "ăn"],
++  ])("nhận %s cho %s", (answer, definition) => {
++    expect(isDefinitionCorrect(answer, definition)).toBe(true)
+   })
+ 
+-  it("wrong answer", () => {
+-    expect(isCorrect("something completely different", "A lightweight JavaScript representation")).toBe(false)
++  it.each([
++    ["n", "ăn"],
++    ["an", "ăn"],
++    ["không ăn", "ăn"],
++    ["a", "màu xanh lá"],
++    ["xanh", "màu xanh lá"],
++    ["mua", "giao dịch, mua bán"],
++    ["mua bán, ăn", "giao dịch, mua bán"],
++    ["", "ăn"],
++    [",", "ăn"],
++  ])("không nhận %s cho %s", (answer, definition) => {
++    expect(isDefinitionCorrect(answer, definition)).toBe(false)
+   })
+ })
+diff --git a/src/lib/answer-check.ts b/src/lib/answer-check.ts
+new file mode 100644
+index 0000000..7b6e40f
+--- /dev/null
++++ b/src/lib/answer-check.ts
+@@ -0,0 +1,33 @@
++// "hòa" và "hoà" là cùng một chữ, chỉ khác kiểu đặt dấu của bộ gõ.
++const TONE_STYLES: [string, string][] = [
++  ["òa", "oà"], ["óa", "oá"], ["ỏa", "oả"], ["õa", "oã"], ["ọa", "oạ"],
++  ["òe", "oè"], ["óe", "oé"], ["ỏe", "oẻ"], ["õe", "oẽ"], ["ọe", "oẹ"],
++  ["ùy", "uỳ"], ["úy", "uý"], ["ủy", "uỷ"], ["ũy", "uỹ"], ["ụy", "uỵ"],
++]
++
++function normalize(text: string): string {
++  const base = text
++    .normalize("NFC")
++    .toLowerCase()
++    .replace(/[.!?…"“”‘’']/g, "")
++    .replace(/\s+/g, " ")
++    .trim()
++  return TONE_STYLES.reduce((s, [from, to]) => s.replaceAll(from, to), base)
++}
++
++const splitMeanings = (text: string) => text.split(/[,;/]/).map(normalize).filter(Boolean)
++
++/** Các cách trả lời được chấp nhận: từng nghĩa, có hoặc không kèm phần trong ngoặc. */
++function acceptedMeanings(definition: string): Set<string> {
++  const withoutNotes = definition.replace(/[(（][^)）]*[)）]/g, " ")
++  const withNotes = definition.replace(/[()（）]/g, " ")
++  return new Set([normalize(definition), normalize(withoutNotes), ...splitMeanings(withoutNotes), ...splitMeanings(withNotes)])
++}
++
++/** Đúng khi gõ cả nghĩa, hoặc một hay nhiều nghĩa trong số đó. Dấu tiếng Việt phải đúng. */
++export function isDefinitionCorrect(userAnswer: string, definition: string): boolean {
++  const accepted = acceptedMeanings(definition)
++  if (accepted.has(normalize(userAnswer))) return true
++  const parts = splitMeanings(userAnswer)
++  return parts.length > 0 && parts.every((part) => accepted.has(part))
++}

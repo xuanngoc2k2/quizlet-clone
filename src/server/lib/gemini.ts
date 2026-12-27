@@ -10,6 +10,8 @@ export type GeminiOptions = {
   responseMimeType?: "application/json"
   /** Tổng thời gian tối đa cho mọi lần thử key. Bỏ trống: không giới hạn. */
   timeoutMs?: number
+  /** Cách đọc JSON riêng của nơi gọi; mặc định parseGeminiJSON. */
+  parse?: (text: string) => unknown
 }
 
 function getGeminiApiKeys() {
@@ -103,7 +105,8 @@ export async function callGeminiRaw(prompt: string, opts: GeminiOptions = {}) {
 }
 
 export async function callGeminiJSON(prompt: string, opts: GeminiOptions = {}): Promise<unknown> {
-  return parseGeminiJSON(await callGeminiRaw(prompt, { ...opts, responseMimeType: "application/json" }), "Gemini")
+  const text = await callGeminiRaw(prompt, { ...opts, responseMimeType: "application/json" })
+  return opts.parse ? opts.parse(text) : parseGeminiJSON(text, "Gemini")
 }
 
 export function parseGeminiJSON(text: string, source = "Gemini"): unknown {

@@ -4,11 +4,12 @@ import { T } from "@/lib/i18n"
 
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { api } from "@/lib/trpc-provider"
+import { useStudyCards } from "@/hooks/useStudyCards"
 import { Header } from "@/components/layout/Header"
 import { BottomNav } from "@/components/layout/BottomNav"
 import { Button } from "@/components/ui/Button"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { updateSetProgress, filterCardsByRemembered } from "@/lib/local-storage"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { updateSetProgress } from "@/lib/local-storage"
 import { shuffleArray } from "@/lib/utils"
 import { Sparkles, RotateCw, Clock } from "lucide-react"
 
@@ -33,18 +34,13 @@ export default function MatchPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { data: set } = api.sets.getById.useQuery({ id })
   const rememberedFilter = (searchParams.get("remembered") ?? "all") as "all" | "0" | "1" | "2" | "3"
-  const { data: cardProgress = {} } = api.cardProgress.getBySet.useQuery({ setId: id })
+  const { cards: cardItems, isLoading } = useStudyCards(id, rememberedFilter)
   const utils = api.useUtils()
   const practiceMutation = api.cardProgress.practice.useMutation({
     meta: { savesProgress: true },
     onSuccess: () => utils.cardProgress.getBySet.invalidate({ setId: id }),
   })
-  const cardItems = useMemo(
-    () => filterCardsByRemembered(set?.cards ?? [], cardProgress, rememberedFilter),
-    [set?.cards, cardProgress, rememberedFilter],
-  )
   const [gameCards, setGameCards] = useState<MatchCard[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [matchedIds, setMatchedIds] = useState<Set<string>>(new Set())
@@ -123,6 +119,8 @@ export default function MatchPage() {
             {elapsed}s
           </span>
         </div>
+
+        {isLoading && <p className="text-center text-slate-500">Đang tải…</p>}
 
         {isComplete ? (
           <div className="flex flex-col items-center justify-center py-16">

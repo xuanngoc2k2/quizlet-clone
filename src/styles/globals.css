@@ -95,6 +95,10 @@
   .rotate-y-180 {
     transform: rotateY(180deg);
   }
+  /* Mặt đang úp bị ẩn hẳn; đổi đúng lúc thẻ quay được 90° (khoảng 175ms của hiệu ứng 500ms). */
+  .flip-face {
+    transition: visibility 0s linear 175ms;
+  }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }

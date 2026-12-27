@@ -50,7 +50,7 @@ function buildExamplesPrompt(word: string, definition: string | undefined, lang:
 Respond with VALID JSON ONLY. No markdown, no code fences, no extra text.
 {
   "examples": [
-    {"sentence": "<Korean>", "translation": "<translation>", "grammar_notes": "<notes>"}
+    {"sentence": "<Korean>", "translation": "<translation>", "grammar_notes": "<notes>", "target": "<the exact substring of sentence that is the given word, conjugated as it appears, without particles>"}
   ]
 }
 Provide 3 example sentences at different difficulty levels (easy, intermediate, advanced).`
@@ -73,7 +73,7 @@ type ExplainResponse = {
 }
 
 type ExamplesResponse = {
-  examples: { sentence: string; translation: string; grammar_notes: string }[]
+  examples: { sentence: string; translation: string; grammar_notes: string; target?: string }[]
 }
 
 export const sentencesRouter = router({

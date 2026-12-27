@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react"
 import { api } from "@/lib/trpc-provider"
+import { isTermCorrect } from "@/lib/answer-check"
+import { buildCloze, type Example } from "@/lib/cloze"
 import type { Flashcard } from "@/types"
 import { Button } from "@/components/ui/Button"
 import { CheckCircle2, XCircle, Loader2 } from "lucide-react"
@@ -17,45 +19,29 @@ export function ClozeCard({ card, onCorrect, onIncorrect }: ClozeCardProps) {
   const [submitted, setSubmitted] = useState(false)
   const [isCorrect, setIsCorrect] = useState(false)
   
-  const utils = api.useUtils()
-  
-  const generateMutation = api.sentences.generateAndSaveExamples.useMutation({
-    onSuccess: () => {
-      // Invalidate the set query to get the updated card with examples
-      utils.sets.getById.invalidate({ id: card.setId })
-    }
-  })
+  const generate = api.sentences.generateAndSaveExamples.useMutation()
 
+  // Component được gắn lại theo từng thẻ (key={card.id}), nên chỉ cần gọi một lần.
   useEffect(() => {
-    // Reset state when card changes
-    setInput("")
-    setSubmitted(false)
-    setIsCorrect(false)
-
-    if (!card.examples && !generateMutation.isPending && !generateMutation.isSuccess) {
-      generateMutation.mutate({
-        cardId: card.id,
-        word: card.term,
-        definition: card.definition,
-        language: "vi" // or user preference
-      })
+    if (!card.examples) {
+      generate.mutate({ cardId: card.id, word: card.term, definition: card.definition, language: "vi" })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [card.id, card.examples])
+  }, [])
 
-  const examples = card.examples as { sentence: string, translation: string, grammar_notes: string }[] | undefined
-  const currentExample = examples?.[0]
-  
-  const clozeSentence = currentExample?.sentence.replace(
-    new RegExp(card.term, "gi"),
-    "[_______]"
-  )
+  // Đọc thẳng kết quả vừa sinh: bộ thẻ đang học là bản đã chốt, không tự cập nhật.
+  const examples = (card.examples ?? generate.data?.examples) as Example[] | undefined
+  const cloze = examples ? buildCloze(card.term, examples) : null
+  // Không có câu che được (hoặc AI lỗi): hỏi từ theo nghĩa thay vì để lộ đáp án.
+  const askByMeaning = !cloze && (!!examples || generate.isError)
+  const ready = !!cloze || askByMeaning
+  const answer = cloze?.answer ?? card.term
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!input.trim()) return
     
-    const correct = input.trim().toLowerCase() === card.term.toLowerCase()
+    const correct = isTermCorrect(input, card.term) || isTermCorrect(input, answer)
     setIsCorrect(correct)
     setSubmitted(true)
   }
@@ -71,23 +57,21 @@ export function ClozeCard({ card, onCorrect, onIncorrect }: ClozeCardProps) {
     <div className="flex w-full max-w-md flex-col items-center justify-center rounded-2xl border border-primary-100 bg-white p-8 shadow-lg">
       <div className="mb-6 flex flex-col items-center text-center">
         <p className="mb-2 text-xs font-bold uppercase tracking-widest text-primary-400">
-          Điền từ còn thiếu
+          {askByMeaning ? "Gõ từ tiếng Hàn" : "Điền từ còn thiếu"}
         </p>
         
-        {!currentExample ? (
+        {cloze ? (
+          <>
+            <p className="text-xl font-medium text-primary-900 leading-relaxed mb-4">{cloze.sentence}</p>
+            <p className="text-sm text-primary-500 italic">&quot;{cloze.example.translation}&quot;</p>
+          </>
+        ) : askByMeaning ? (
+          <p className="text-xl font-medium text-primary-900 whitespace-pre-wrap">{card.definition}</p>
+        ) : (
           <div className="flex flex-col items-center gap-2 text-primary-400">
             <Loader2 className="h-6 w-6 animate-spin" />
             <p className="text-sm">Đang tạo câu ví dụ (AI)...</p>
           </div>
-        ) : (
-          <>
-            <p className="text-xl font-medium text-primary-900 leading-relaxed mb-4">
-              {clozeSentence}
-            </p>
-            <p className="text-sm text-primary-500 italic">
-              &quot;{currentExample.translation}&quot;
-            </p>
-          </>
         )}
       </div>
 
@@ -96,14 +80,14 @@ export function ClozeCard({ card, onCorrect, onIncorrect }: ClozeCardProps) {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          disabled={submitted || !currentExample}
+          disabled={submitted || !ready}
           placeholder="Nhập từ..."
           className="w-full rounded-xl border-2 border-primary-100 px-4 py-3 text-center text-lg font-semibold focus:border-primary-500 focus:outline-none disabled:bg-gray-50"
           autoFocus
         />
         
         {!submitted ? (
-          <Button type="submit" disabled={!input.trim() || !currentExample} variant="gradient" className="w-full">
+          <Button type="submit" disabled={!input.trim() || !ready} variant="gradient" className="w-full">
             Kiểm tra
           </Button>
         ) : (
@@ -112,14 +96,14 @@ export function ClozeCard({ card, onCorrect, onIncorrect }: ClozeCardProps) {
               {isCorrect ? <CheckCircle2 className="h-5 w-5" /> : <XCircle className="h-5 w-5" />}
               <div>
                 <p className="font-bold">{isCorrect ? "Chính xác!" : "Chưa đúng!"}</p>
-                {!isCorrect && <p className="text-sm mt-1">Đáp án đúng: <span className="font-bold">{card.term}</span></p>}
+                {!isCorrect && <p className="text-sm mt-1">Đáp án đúng: <span className="font-bold">{answer === card.term ? card.term : `${answer} (${card.term})`}</span></p>}
               </div>
             </div>
             
-            {currentExample?.grammar_notes && (
+            {cloze?.example.grammar_notes && (
               <div className="rounded-xl bg-blue-50 p-4 text-sm text-blue-800 text-left">
                 <span className="font-bold block mb-1">Giải thích (AI):</span>
-                {currentExample.grammar_notes}
+                {cloze.example.grammar_notes}
               </div>
             )}
             

@@ -1,0 +1,96 @@
+diff --git a/src/app/review/session/page.tsx b/src/app/review/session/page.tsx
+index aa555e0..4272bfd 100644
+--- a/src/app/review/session/page.tsx
++++ b/src/app/review/session/page.tsx
+@@ -312,12 +312,13 @@ export default function ReviewSessionPage() {
+             className="w-full max-w-md perspective"
+           >
+             <div
++              key={currentIndex}
+               className={`relative min-h-[300px] w-full transition-transform duration-500 preserve-3d ${
+                 flipped ? "rotate-y-180" : ""
+               }`}
+             >
+               {/* Front */}
+-              <div className="absolute inset-0 backface-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
++              <div className={`flip-face absolute inset-0 backface-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-lg ${flipped ? "invisible" : ""}`}>
+                 <div className="flex h-full flex-col items-center justify-center text-center">
+                   <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500">
+                     <T k="Term" />
+@@ -334,7 +335,7 @@ export default function ReviewSessionPage() {
+                 )}
+               </div>
+               {/* Back */}
+-              <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
++              <div className={`flip-face absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-slate-200 bg-white p-8 shadow-lg ${flipped ? "" : "invisible"}`}>
+                 <div className="flex h-full flex-col items-center justify-center text-center">
+                   <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500">
+                     <T k="Definition" />
+diff --git a/src/app/set/[id]/study/adaptive/page.tsx b/src/app/set/[id]/study/adaptive/page.tsx
+index 58db4f4..e3278ea 100644
+--- a/src/app/set/[id]/study/adaptive/page.tsx
++++ b/src/app/set/[id]/study/adaptive/page.tsx
+@@ -139,18 +139,19 @@ export default function AdaptiveStudyPage() {
+               </p>
+               <button onClick={() => setFlipped(!flipped)} className="w-full perspective">
+                 <div
++                  key={engine.currentIndex}
+                   className={`relative min-h-[300px] w-full transition-transform duration-500 preserve-3d ${
+                     flipped ? "rotate-y-180" : ""
+                   }`}
+                 >
+-                  <div className="absolute inset-0 backface-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
++                  <div className={`flip-face absolute inset-0 backface-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-lg ${flipped ? "invisible" : ""}`}>
+                     <div className="flex h-full flex-col items-center justify-center text-center">
+                       <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500"><T k="Term" /></p>
+                       <p className="text-xl font-semibold text-slate-900 whitespace-pre-wrap"><MathText text={engine.currentCard?.term ?? ""} /></p>
+                       <p className="mt-6 text-xs text-slate-400"><T k="Tap to flip" /></p>
+                     </div>
+                   </div>
+-                  <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
++                  <div className={`flip-face absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-slate-200 bg-white p-8 shadow-lg ${flipped ? "" : "invisible"}`}>
+                     <div className="flex h-full flex-col items-center justify-center text-center">
+                       <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500"><T k="Definition" /></p>
+                       <p className="text-xl font-semibold text-slate-900 whitespace-pre-wrap"><MathText text={engine.currentCard?.definition ?? ""} /></p>
+diff --git a/src/app/set/[id]/study/flashcard/page.tsx b/src/app/set/[id]/study/flashcard/page.tsx
+index 17df251..3a1a815 100644
+--- a/src/app/set/[id]/study/flashcard/page.tsx
++++ b/src/app/set/[id]/study/flashcard/page.tsx
+@@ -254,11 +254,12 @@ export default function FlashcardPage() {
+         <div className="flex flex-1 flex-col items-center justify-center">
+           <button onClick={() => setFlipped(!flipped)} className="w-full max-w-md perspective">
+             <div
++              key={engine.currentIndex}
+               className={`relative min-h-[300px] w-full transition-transform duration-500 preserve-3d ${
+                 flipped ? "rotate-y-180" : ""
+               }`}
+             >
+-              <div className="absolute inset-0 backface-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
++              <div className={`flip-face absolute inset-0 backface-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-lg ${flipped ? "invisible" : ""}`}>
+                 <div className="flex h-full flex-col items-center justify-center text-center">
+                   <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500"><T k="Term" /></p>
+                   <p className="text-xl font-semibold text-slate-900 whitespace-pre-wrap"><MathText text={engine.currentCard?.term ?? ""} /></p>
+@@ -270,7 +271,7 @@ export default function FlashcardPage() {
+                   </div>
+                 )}
+               </div>
+-              <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
++              <div className={`flip-face absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-slate-200 bg-white p-8 shadow-lg ${flipped ? "" : "invisible"}`}>
+                 <div className="flex h-full flex-col items-center justify-center text-center">
+                   <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500"><T k="Definition" /></p>
+                   <p className="text-xl font-semibold text-slate-900 whitespace-pre-wrap"><MathText text={engine.currentCard?.definition ?? ""} /></p>
+diff --git a/src/styles/globals.css b/src/styles/globals.css
+index 8bc4228..fe9de1b 100644
+--- a/src/styles/globals.css
++++ b/src/styles/globals.css
+@@ -95,6 +95,10 @@
+   .rotate-y-180 {
+     transform: rotateY(180deg);
+   }
++  /* Mặt đang úp bị ẩn hẳn; đổi đúng lúc thẻ quay được 90° (khoảng 175ms của hiệu ứng 500ms). */
++  .flip-face {
++    transition: visibility 0s linear 175ms;
++  }
+   .no-scrollbar::-webkit-scrollbar {
+     display: none;
+   }

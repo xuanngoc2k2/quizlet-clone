@@ -4,9 +4,11 @@ import { T } from "@/lib/i18n"
 
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { api } from "@/lib/trpc-provider"
+import { isDefinitionCorrect } from "@/lib/answer-check"
+import { useStudyCards } from "@/hooks/useStudyCards"
 import { useStudyEngine } from "@/hooks/useStudyEngine"
 import { useTimer } from "@/hooks/useTimer"
-import { updateSetProgress, filterCardsByRemembered } from "@/lib/local-storage"
+import { updateSetProgress } from "@/lib/local-storage"
 import { Header } from "@/components/layout/Header"
 import { BottomNav } from "@/components/layout/BottomNav"
 import { ProgressBar } from "@/components/study/ProgressBar"
@@ -14,40 +16,20 @@ import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
 import { MathText } from "@/components/ui/MathText"
 import { SpeakerButton } from "@/components/ui/SpeakerButton"
-import { useEffect, useRef, useState, useMemo } from "react"
+import { useEffect, useRef, useState } from "react"
 import { CheckCircle2, XCircle, Sparkles, RotateCw } from "lucide-react"
-
-function normalize(str: string) {
-  return str.toLowerCase().trim().replace(/\s+/g, " ")
-}
-
-function isCorrect(userAnswer: string, correctAnswer: string) {
-  const a = normalize(userAnswer)
-  const b = normalize(correctAnswer)
-  if (a === b) return true
-  if (a.includes(b) || b.includes(a)) return true
-  const aWords = a.split(" ")
-  const bWords = b.split(" ")
-  const common = aWords.filter((w) => bWords.includes(w)).length
-  return common >= Math.min(aWords.length, bWords.length) * 0.7
-}
 
 export default function LearnPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { data: set } = api.sets.getById.useQuery({ id })
   const rememberedFilter = (searchParams.get("remembered") ?? "all") as "all" | "0" | "1" | "2" | "3"
-  const { data: cardProgress = {} } = api.cardProgress.getBySet.useQuery({ setId: id })
+  const { cards, isLoading } = useStudyCards(id, rememberedFilter)
   const utils = api.useUtils()
   const practiceMutation = api.cardProgress.practice.useMutation({
     meta: { savesProgress: true },
     onSuccess: () => utils.cardProgress.getBySet.invalidate({ setId: id }),
   })
-  const cards = useMemo(
-    () => filterCardsByRemembered(set?.cards ?? [], cardProgress, rememberedFilter),
-    [set?.cards, cardProgress, rememberedFilter],
-  )
   const engine = useStudyEngine(cards)
   const timer = useTimer()
   const [answer, setAnswer] = useState("")
@@ -79,7 +61,7 @@ export default function LearnPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const correct = isCorrect(answer, engine.currentCard?.definition ?? "")
+    const correct = isDefinitionCorrect(answer, engine.currentCard?.definition ?? "")
     setLastCorrect(correct)
     setShowResult(true)
   }
@@ -102,7 +84,7 @@ export default function LearnPage() {
       <div className="flex min-h-screen-safe flex-col">
         <Header />
         <main className="flex flex-1 items-center justify-center px-4">
-          <p className="text-slate-500"><T k="No cards in this set" /></p>
+          <p className="text-slate-500">{isLoading ? "Đang tải…" : <T k="No cards in this set" />}</p>
         </main>
         <BottomNav />
       </div>

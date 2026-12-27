@@ -65,7 +65,9 @@ export function EpsResult({ attemptId, onRetake }: { attemptId: string; onRetake
             <p className="mt-2">
               {r?.isCorrect ? "✓ Đúng" : "✗ Sai"} · Bạn chọn: {r?.userAnswer || "chưa trả lời"}
             </p>
-            <p className="font-semibold text-emerald-700">Đáp án đúng: {q.correctAnswer}</p>
+            <p className="font-semibold text-emerald-700">Đáp án đúng: {q.correctAnswer}
+              {q.targetTerm && q.questionType !== "meaning_ko_vi" && q.targetTerm !== q.correctAnswer && ` (dạng gốc: ${q.targetTerm})`}
+            </p>
             <p className="text-slate-700">Nghĩa của từ: {q.meaningVi}</p>
             <p className="mt-2 text-slate-700">{q.explanation}</p>
             <ul className="mt-2 text-xs text-slate-500">

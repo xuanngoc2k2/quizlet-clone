@@ -4,9 +4,10 @@ import { T } from "@/lib/i18n"
 
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { api } from "@/lib/trpc-provider"
+import { useStudyCards } from "@/hooks/useStudyCards"
 import { useStudyEngine } from "@/hooks/useStudyEngine"
 import { useTimer } from "@/hooks/useTimer"
-import { updateSetProgress, filterCardsByRemembered, getAutoplaySetting, saveAutoplaySetting } from "@/lib/local-storage"
+import { updateSetProgress, getAutoplaySetting, saveAutoplaySetting } from "@/lib/local-storage"
 import { getButtonPreviews } from "@/lib/srs"
 import type { SrsCard, SrsRating } from "@/lib/srs"
 import { Header } from "@/components/layout/Header"
@@ -15,7 +16,7 @@ import { ProgressBar } from "@/components/study/ProgressBar"
 import { Button } from "@/components/ui/Button"
 import { MathText } from "@/components/ui/MathText"
 import { SpeakerButton } from "@/components/ui/SpeakerButton"
-import { useEffect, useRef, useState, useMemo, useCallback } from "react"
+import { useEffect, useRef, useState, useCallback } from "react"
 import { RotateCw, CheckCircle2, XCircle, Sparkles, Volume2, VolumeX, ChevronRight } from "lucide-react"
 
 const DEFAULT_SRS_CARD: SrsCard = {
@@ -29,9 +30,8 @@ export default function FlashcardPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { data: set } = api.sets.getById.useQuery({ id })
   const rememberedFilter = (searchParams.get("remembered") ?? "all") as "all" | "0" | "1" | "2" | "3"
-  const { data: cardProgress = {} } = api.cardProgress.getBySet.useQuery({ setId: id })
+  const { cards, isLoading } = useStudyCards(id, rememberedFilter)
   const { data: srsProgress = {} } = api.cardProgress.getSrsBySet.useQuery({ setId: id })
   const utils = api.useUtils()
 
@@ -43,10 +43,6 @@ export default function FlashcardPage() {
     },
   })
 
-  const cards = useMemo(
-    () => filterCardsByRemembered(set?.cards ?? [], cardProgress, rememberedFilter),
-    [set?.cards, cardProgress, rememberedFilter],
-  )
   const engine = useStudyEngine(cards)
   const timer = useTimer()
   const [flipped, setFlipped] = useState(false)
@@ -174,7 +170,7 @@ export default function FlashcardPage() {
       <div className="flex min-h-screen-safe flex-col">
         <Header />
         <main className="flex flex-1 items-center justify-center px-4">
-          <p className="text-slate-500"><T k="No cards in this set" /></p>
+          <p className="text-slate-500">{isLoading ? "Đang tải…" : <T k="No cards in this set" />}</p>
         </main>
         <BottomNav />
       </div>
@@ -254,11 +250,12 @@ export default function FlashcardPage() {
         <div className="flex flex-1 flex-col items-center justify-center">
           <button onClick={() => setFlipped(!flipped)} className="w-full max-w-md perspective">
             <div
+              key={engine.currentIndex}
               className={`relative min-h-[300px] w-full transition-transform duration-500 preserve-3d ${
                 flipped ? "rotate-y-180" : ""
               }`}
             >
-              <div className="absolute inset-0 backface-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
+              <div className={`flip-face absolute inset-0 backface-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-lg ${flipped ? "invisible" : ""}`}>
                 <div className="flex h-full flex-col items-center justify-center text-center">
                   <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500"><T k="Term" /></p>
                   <p className="text-xl font-semibold text-slate-900 whitespace-pre-wrap"><MathText text={engine.currentCard?.term ?? ""} /></p>
@@ -270,7 +267,7 @@ export default function FlashcardPage() {
                   </div>
                 )}
               </div>
-              <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
+              <div className={`flip-face absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-slate-200 bg-white p-8 shadow-lg ${flipped ? "" : "invisible"}`}>
                 <div className="flex h-full flex-col items-center justify-center text-center">
                   <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500"><T k="Definition" /></p>
                   <p className="text-xl font-semibold text-slate-900 whitespace-pre-wrap"><MathText text={engine.currentCard?.definition ?? ""} /></p>
@@ -278,7 +275,7 @@ export default function FlashcardPage() {
                 </div>
                 {engine.currentCard && (
                   <div className="absolute bottom-4 right-4">
-                    <SpeakerButton text={engine.currentCard.definition} lang="en-US" />
+                    <SpeakerButton text={engine.currentCard.definition} lang="vi-VN" />
                   </div>
                 )}
               </div>

@@ -4,11 +4,12 @@ import { T } from "@/lib/i18n"
 
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { api } from "@/lib/trpc-provider"
+import { useStudyCards } from "@/hooks/useStudyCards"
 import { Header } from "@/components/layout/Header"
 import { BottomNav } from "@/components/layout/BottomNav"
 import { Button } from "@/components/ui/Button"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { updateSetProgress, filterCardsByRemembered } from "@/lib/local-storage"
+import { updateSetProgress } from "@/lib/local-storage"
 import { shuffleArray } from "@/lib/utils"
 import { CheckCircle2, XCircle, Sparkles, RotateCw } from "lucide-react"
 
@@ -34,18 +35,13 @@ export default function QuizPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { data: set } = api.sets.getById.useQuery({ id })
   const rememberedFilter = (searchParams.get("remembered") ?? "all") as "all" | "0" | "1" | "2" | "3"
-  const { data: cardProgress = {} } = api.cardProgress.getBySet.useQuery({ setId: id })
+  const { cards: cardItems, isLoading } = useStudyCards(id, rememberedFilter)
   const utils = api.useUtils()
   const practiceMutation = api.cardProgress.practice.useMutation({
     meta: { savesProgress: true },
     onSuccess: () => utils.cardProgress.getBySet.invalidate({ setId: id }),
   })
-  const cardItems = useMemo(
-    () => filterCardsByRemembered(set?.cards ?? [], cardProgress, rememberedFilter),
-    [set?.cards, cardProgress, rememberedFilter],
-  )
   const [currentQ, setCurrentQ] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
   const [correct, setCorrect] = useState(0)
@@ -98,7 +94,7 @@ export default function QuizPage() {
       <div className="flex min-h-screen-safe flex-col">
         <Header />
         <main className="flex flex-1 items-center justify-center px-4">
-          <p className="text-slate-500"><T k="No cards in this set" /></p>
+          <p className="text-slate-500">{isLoading ? "Đang tải…" : <T k="No cards in this set" />}</p>
         </main>
         <BottomNav />
       </div>

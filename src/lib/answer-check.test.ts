@@ -1,39 +1,32 @@
-import { describe, it, expect } from "vitest"
+import { describe, expect, it } from "vitest"
+import { isDefinitionCorrect } from "./answer-check"
 
-// adapted from learn/page.tsx
-function normalize(str: string) {
-  return str.toLowerCase().trim().replace(/\s+/g, " ")
-}
-
-function isCorrect(userAnswer: string, correctAnswer: string) {
-  const a = normalize(userAnswer)
-  const b = normalize(correctAnswer)
-  if (a === b) return true
-  if (a.includes(b) || b.includes(a)) return true
-  const aWords = a.split(" ")
-  const bWords = b.split(" ")
-  const common = aWords.filter((w) => bWords.includes(w)).length
-  return common >= Math.min(aWords.length, bWords.length) * 0.7
-}
-
-describe("answer checking", () => {
-  it("exact match", () => {
-    expect(isCorrect("A lightweight JavaScript representation of the real DOM", "A lightweight JavaScript representation of the real DOM")).toBe(true)
+describe("chấm nghĩa ở chế độ Learn", () => {
+  it.each([
+    ["ăn", "ăn"],
+    ["  Ăn. ", "ăn"],
+    ["mua bán", "giao dịch, mua bán"],
+    ["mua bán, giao dịch", "giao dịch, mua bán"],
+    ["nước lọc", "nước suối / nước lọc"],
+    ["chạy", "chạy (bộ)"],
+    ["chạy bộ", "chạy (bộ)"],
+    ["hòa bình", "hoà bình"],
+    ["ăn".normalize("NFD"), "ăn"],
+  ])("nhận %s cho %s", (answer, definition) => {
+    expect(isDefinitionCorrect(answer, definition)).toBe(true)
   })
 
-  it("case insensitive", () => {
-    expect(isCorrect("Water", "water")).toBe(true)
-  })
-
-  it("partial match by inclusion", () => {
-    expect(isCorrect("lightweight JavaScript representation", "A lightweight JavaScript representation of the real DOM")).toBe(true)
-  })
-
-  it("70% word overlap", () => {
-    expect(isCorrect("lightweight JavaScript representation of the DOM", "A lightweight JavaScript representation of the real DOM")).toBe(true)
-  })
-
-  it("wrong answer", () => {
-    expect(isCorrect("something completely different", "A lightweight JavaScript representation")).toBe(false)
+  it.each([
+    ["n", "ăn"],
+    ["an", "ăn"],
+    ["không ăn", "ăn"],
+    ["a", "màu xanh lá"],
+    ["xanh", "màu xanh lá"],
+    ["mua", "giao dịch, mua bán"],
+    ["mua bán, ăn", "giao dịch, mua bán"],
+    ["", "ăn"],
+    [",", "ăn"],
+  ])("không nhận %s cho %s", (answer, definition) => {
+    expect(isDefinitionCorrect(answer, definition)).toBe(false)
   })
 })

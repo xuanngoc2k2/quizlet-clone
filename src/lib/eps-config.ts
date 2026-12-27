@@ -12,7 +12,7 @@ export const EPS_DISTRIBUTION = {
 } as const
 export type EpsType = keyof typeof EPS_DISTRIBUTION
 export const EPS_BATCH_SIZE = 10
-export const EPS_MAX_ROUNDS = 3
-export const EPS_CALL_TIMEOUT_MS = 60_000
+export const EPS_MAX_ROUNDS = 6
+export const EPS_CALL_TIMEOUT_MS = 30_000
 /** Không mở vòng mới sau mốc này: mốc + 2 lượt gọi phải nhỏ hơn maxDuration (300s). */
 export const EPS_DEADLINE_MS = 150_000

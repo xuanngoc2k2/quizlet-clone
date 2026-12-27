@@ -4,8 +4,8 @@ import { T } from "@/lib/i18n"
 
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { api } from "@/lib/trpc-provider"
+import { useStudyCards } from "@/hooks/useStudyCards"
 import { useStudyEngine } from "@/hooks/useStudyEngine"
-import { filterCardsByRemembered } from "@/lib/local-storage"
 import { Header } from "@/components/layout/Header"
 import { BottomNav } from "@/components/layout/BottomNav"
 import { ProgressBar } from "@/components/study/ProgressBar"
@@ -13,7 +13,7 @@ import { ClozeCard } from "@/components/study/ClozeCard"
 import { Button } from "@/components/ui/Button"
 import { MathText } from "@/components/ui/MathText"
 import { SpeakerButton } from "@/components/ui/SpeakerButton"
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { CheckCircle2, XCircle, Sparkles, RotateCw, ChevronRight } from "lucide-react"
 
 export default function AdaptiveStudyPage() {
@@ -21,9 +21,8 @@ export default function AdaptiveStudyPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const rememberedFilter = (searchParams.get("remembered") ?? "all") as "all" | "0" | "1" | "2" | "3"
+  const { cards, isLoading } = useStudyCards(id, rememberedFilter)
   
-  const { data: set } = api.sets.getById.useQuery({ id })
-  const { data: cardProgress = {} } = api.cardProgress.getBySet.useQuery({ setId: id })
   const { data: srsProgress = {} } = api.cardProgress.getSrsBySet.useQuery({ setId: id })
   const utils = api.useUtils()
 
@@ -35,10 +34,6 @@ export default function AdaptiveStudyPage() {
     },
   })
 
-  const cards = useMemo(
-    () => filterCardsByRemembered(set?.cards ?? [], cardProgress, rememberedFilter),
-    [set?.cards, cardProgress, rememberedFilter],
-  )
   
   const engine = useStudyEngine(cards, srsProgress)
   const [flipped, setFlipped] = useState(false)
@@ -70,7 +65,7 @@ export default function AdaptiveStudyPage() {
       <div className="flex min-h-screen-safe flex-col">
         <Header />
         <main className="flex flex-1 items-center justify-center px-4">
-          <p className="text-slate-500"><T k="No cards in this set" /></p>
+          <p className="text-slate-500">{isLoading ? "Đang tải…" : <T k="No cards in this set" />}</p>
         </main>
         <BottomNav />
       </div>
@@ -128,6 +123,7 @@ export default function AdaptiveStudyPage() {
         <div className="flex flex-1 flex-col items-center justify-center min-h-[400px]">
           {engine.recommendedMode === "cloze" && engine.currentCard ? (
             <ClozeCard 
+              key={engine.currentIndex}
               card={engine.currentCard} 
               onCorrect={handleClozeCorrect}
               onIncorrect={handleClozeIncorrect}
@@ -139,25 +135,26 @@ export default function AdaptiveStudyPage() {
               </p>
               <button onClick={() => setFlipped(!flipped)} className="w-full perspective">
                 <div
+                  key={engine.currentIndex}
                   className={`relative min-h-[300px] w-full transition-transform duration-500 preserve-3d ${
                     flipped ? "rotate-y-180" : ""
                   }`}
                 >
-                  <div className="absolute inset-0 backface-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
+                  <div className={`flip-face absolute inset-0 backface-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-lg ${flipped ? "invisible" : ""}`}>
                     <div className="flex h-full flex-col items-center justify-center text-center">
                       <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500"><T k="Term" /></p>
                       <p className="text-xl font-semibold text-slate-900 whitespace-pre-wrap"><MathText text={engine.currentCard?.term ?? ""} /></p>
                       <p className="mt-6 text-xs text-slate-400"><T k="Tap to flip" /></p>
                     </div>
                   </div>
-                  <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
+                  <div className={`flip-face absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-slate-200 bg-white p-8 shadow-lg ${flipped ? "" : "invisible"}`}>
                     <div className="flex h-full flex-col items-center justify-center text-center">
                       <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500"><T k="Definition" /></p>
                       <p className="text-xl font-semibold text-slate-900 whitespace-pre-wrap"><MathText text={engine.currentCard?.definition ?? ""} /></p>
                     </div>
                     {engine.currentCard && (
                       <div className="absolute bottom-4 right-4">
-                        <SpeakerButton text={engine.currentCard.definition} lang="en-US" />
+                        <SpeakerButton text={engine.currentCard.definition} lang="vi-VN" />
                       </div>
                     )}
                   </div>

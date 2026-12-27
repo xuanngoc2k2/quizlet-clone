@@ -312,12 +312,13 @@ export default function ReviewSessionPage() {
             className="w-full max-w-md perspective"
           >
             <div
+              key={currentIndex}
               className={`relative min-h-[300px] w-full transition-transform duration-500 preserve-3d ${
                 flipped ? "rotate-y-180" : ""
               }`}
             >
               {/* Front */}
-              <div className="absolute inset-0 backface-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
+              <div className={`flip-face absolute inset-0 backface-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-lg ${flipped ? "invisible" : ""}`}>
                 <div className="flex h-full flex-col items-center justify-center text-center">
                   <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500">
                     <T k="Term" />
@@ -334,7 +335,7 @@ export default function ReviewSessionPage() {
                 )}
               </div>
               {/* Back */}
-              <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
+              <div className={`flip-face absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-slate-200 bg-white p-8 shadow-lg ${flipped ? "" : "invisible"}`}>
                 <div className="flex h-full flex-col items-center justify-center text-center">
                   <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500">
                     <T k="Definition" />

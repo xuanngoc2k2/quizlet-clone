@@ -1,0 +1,151 @@
+diff --git a/src/lib/eps-config.ts b/src/lib/eps-config.ts
+index 58cca7d..3057822 100644
+--- a/src/lib/eps-config.ts
++++ b/src/lib/eps-config.ts
+@@ -12,7 +12,7 @@ export const EPS_DISTRIBUTION = {
+ } as const
+ export type EpsType = keyof typeof EPS_DISTRIBUTION
+ export const EPS_BATCH_SIZE = 10
+-export const EPS_MAX_ROUNDS = 3
++export const EPS_MAX_ROUNDS = 4
+ export const EPS_CALL_TIMEOUT_MS = 60_000
+ /** Không mở vòng mới sau mốc này: mốc + 2 lượt gọi phải nhỏ hơn maxDuration (300s). */
+ export const EPS_DEADLINE_MS = 150_000
+diff --git a/src/lib/eps-generation.test.ts b/src/lib/eps-generation.test.ts
+index 7d71bb1..a6703d2 100644
+--- a/src/lib/eps-generation.test.ts
++++ b/src/lib/eps-generation.test.ts
+@@ -107,3 +107,21 @@ describe("câu điền chỗ trống với động từ", () => {
+     for (const [term, form] of pairs) expect(isFormOf(term, form)).toBe(true)
+   })
+ })
++
++describe("đường lui khi AI không soạn được câu ngữ cảnh", () => {
++  for (const n of [6, 40]) {
++    it(`Set ${n} từ: vẫn đủ 30 câu, không trùng`, async () => {
++      const ai = fakeAI()
++      const noContext: CallJSON = async (prompt) => {
++        const result = (await ai(prompt)) as { items?: { n: number; answerForm?: string; translation?: string }[] }
++        if (!result.items) return result
++        const items = JSON.parse(prompt.split("ITEMS: ")[1]) as { n: number; type: string }[]
++        const hard = new Set(items.filter((x) => ["cloze", "situation", "sign"].includes(x.type)).map((x) => x.n))
++        return { items: result.items.filter((x) => !hard.has(x.n)) }
++      }
++      const questions = await generateEpsQuestions(make(n), noContext)
++      expect(questions.length).toBe(30)
++      expect(new Set(questions.map((q) => q.question)).size).toBe(30)
++    })
++  }
++})
+diff --git a/src/lib/eps-questions.ts b/src/lib/eps-questions.ts
+index 8c8209b..25582a2 100644
+--- a/src/lib/eps-questions.ts
++++ b/src/lib/eps-questions.ts
+@@ -47,7 +47,7 @@ const jamo = (syllable: string) => {
+  * (patchim được đổi, ví dụ 부르다 → 불러), âm cuối giữ phụ âm đầu (하다 → 해, 돕다 → 도와).
+  */
+ export function isFormOf(term: string, form: string): boolean {
+-  const t = normalize(term)
++  const t = normalize(term.replace(/[(（[].*?[)）\]]/g, ""))
+   const f = normalize(form)
+   if (t === f) return true
+   if (!t.endsWith("다") || t.length < 2) return false
+@@ -94,6 +94,19 @@ const TEMPLATES = {
+   ],
+ }
+ 
++/** Đổi sang dạng hỏi nghĩa/hỏi từ (câu hỏi do server viết) với mẫu chưa dùng trong đề. */
++export function fallbackSlot(slot: EpsSlot, taken: Set<string>): EpsSlot {
++  for (const type of ["word_vi_ko", "meaning_ko_vi"] as const) {
++    for (let variant = 0; variant < 3; variant++) {
++      const key = normalize(TEMPLATES[type][variant](slot.card))
++      if (taken.has(key)) continue
++      taken.add(key)
++      return { ...slot, type, variant }
++    }
++  }
++  return slot
++}
++
+ /** Ghép câu hỏi từ kết quả AI. Đáp án đúng luôn do server lấy từ card. Trả null nếu không đạt. */
+ export function buildQuestion(slot: EpsSlot, raw: unknown, rng = Math.random): EpsQuestion | null {
+   const parsed = aiItemSchema.safeParse(raw)
+@@ -109,7 +122,8 @@ export function buildQuestion(slot: EpsSlot, raw: unknown, rng = Math.random): E
+   const blank = needsContext(type) && question.includes("____")
+   let correctAnswer = type === "meaning_ko_vi" ? card.definition : card.term
+   if (blank) {
+-    const form = ai.answerForm
++    // Danh từ không chia, nên AI bỏ trống answerForm thì dùng luôn từ trên thẻ.
++    const form = ai.answerForm || (card.term.endsWith("다") ? "" : card.term)
+     if (!form || !isFormOf(card.term, form)) return null
+     if (card.term.endsWith("다")) {
+       if (form.endsWith("다") && BEFORE_AUXILIARY.test(question)) return null
+diff --git a/src/server/lib/eps-generator.ts b/src/server/lib/eps-generator.ts
+index d04b758..1c707ef 100644
+--- a/src/server/lib/eps-generator.ts
++++ b/src/server/lib/eps-generator.ts
+@@ -1,6 +1,6 @@
+ import { z } from "zod"
+ import { EPS_BATCH_SIZE, EPS_DEADLINE_MS, EPS_MAX_ROUNDS, EPS_QUESTION_COUNT } from "@/lib/eps-config"
+-import { buildQuestion, generationPrompt, normalize, verifyPrompt, type EpsQuestion, type EpsSlot } from "@/lib/eps-questions"
++import { buildQuestion, fallbackSlot, generationPrompt, normalize, verifyPrompt, type EpsQuestion, type EpsSlot } from "@/lib/eps-questions"
+ 
+ export type CallJSON = (prompt: string) => Promise<unknown>
+ 
+@@ -18,13 +18,18 @@ export async function generateEpsQuestions(slots: EpsSlot[], callJSON: CallJSON)
+     const batches: EpsSlot[][] = []
+     for (let i = 0; i < pending.length; i += EPS_BATCH_SIZE) batches.push(pending.slice(i, i + EPS_BATCH_SIZE))
+     const avoid = [...done.values()].map((q) => q.question)
++    const rejected: Record<string, unknown>[] = []
++    const reject = (slot: EpsSlot, reason: string, detail?: unknown) =>
++      rejected.push({ n: slot.n, term: slot.card.term, type: slot.type, reason, detail })
+ 
+     await Promise.all(
+       batches.map(async (batch) => {
+         try {
+           const { items } = itemsSchema.parse(await callJSON(generationPrompt(batch, avoid)))
+           const built = batch.flatMap((slot) => {
+-            const q = buildQuestion(slot, items.find((x) => x.n === slot.n))
++            const item = items.find((x) => x.n === slot.n)
++            const q = buildQuestion(slot, item)
++            if (!q) reject(slot, item ? "sai định dạng hoặc ngữ pháp" : "AI bỏ sót câu", item)
+             return q ? [q] : []
+           })
+           if (!built.length) return
+@@ -36,21 +41,32 @@ export async function generateEpsQuestions(slots: EpsSlot[], callJSON: CallJSON)
+             if (unique && !seen.has(key)) {
+               seen.add(key)
+               done.set(q.questionNumber, q)
++            } else {
++              const slot = batch.find((s) => s.n === q.questionNumber)!
++              reject(slot, unique ? "trùng câu" : "bước kiểm đề loại", { question: q.question, options: q.options, correct })
+             }
+           }
+-        } catch {
++        } catch (error) {
++          batch.forEach((slot) => reject(slot, "lỗi cả lô", String(error).slice(0, 300)))
+           // Batch lỗi (timeout, JSON hỏng): các câu này được sinh lại ở vòng sau.
+         }
+       }),
+     )
+ 
++    if (rejected.length) console.warn(`EPS vòng ${round + 1} loại:`, JSON.stringify(rejected))
++
+     // Dạng biển báo / điền chỗ trống không hợp với mọi từ, nên đổi dạng dễ hơn khi thất bại.
+-    pending = pending
+-      .filter((s) => !done.has(s.n))
+-      .map((s) => ({
++    // Trước vòng cuối, chuyển hẳn sang dạng hỏi nghĩa/hỏi từ để không hỏng cả đề vì vài câu khó.
++    pending = pending.filter((s) => !done.has(s.n))
++    if (round >= EPS_MAX_ROUNDS - 2) {
++      const taken = new Set(seen)
++      pending = pending.map((s) => fallbackSlot(s, taken))
++    } else {
++      pending = pending.map((s) => ({
+         ...s,
+         type: s.type === "sign" ? "cloze" : s.type === "cloze" && round > 0 ? "situation" : s.type,
+       }))
++    }
+   }
+ 
+   if (done.size !== EPS_QUESTION_COUNT) {

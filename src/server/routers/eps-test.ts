@@ -7,7 +7,7 @@ import { callGeminiJSON } from "../lib/gemini"
 import { reserveEpsTest } from "../lib/eps-reservation"
 import { createEpsPrismaStore } from "../lib/eps-prisma-store"
 import { generateEpsQuestions } from "../lib/eps-generator"
-import { planSlots, type EpsQuestion } from "@/lib/eps-questions"
+import { parseEpsJSON, planSlots, type EpsQuestion } from "@/lib/eps-questions"
 import { EPS_CALL_TIMEOUT_MS, EPS_MIN_WORDS, EPS_QUESTION_COUNT } from "@/lib/eps-config"
 
 const id = z.string().min(1).max(64)
@@ -79,7 +79,7 @@ export const epsTestRouter = router({
       try {
         const slots = planSlots(reservation.targetCardIds, new Map(cards.map((c) => [c.id, c])))
         const questions = await generateEpsQuestions(slots, (prompt) =>
-          callGeminiJSON(prompt, { temperature: 0.5, maxTokens: 8192, timeoutMs: EPS_CALL_TIMEOUT_MS }),
+          callGeminiJSON(prompt, { temperature: 0.5, maxTokens: 8192, timeoutMs: EPS_CALL_TIMEOUT_MS, parse: parseEpsJSON }),
         )
         const row = await prisma.epsTest.update({
           where: { id: reservation.id },
