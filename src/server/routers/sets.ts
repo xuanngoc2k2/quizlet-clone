@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { TRPCError } from "@trpc/server"
-import { router, publicProcedure, protectedProcedure } from "../trpc"
+import { Prisma } from "@prisma/client"
+import { router, publicProcedure, protectedProcedure, isAdmin } from "../trpc"
 import { prisma } from "../db"
 
 async function attachProgressToSets(sets: any[], ctx: any) {
@@ -32,6 +33,14 @@ const cardInput = z.object({
   definition: z.string().min(1),
   type: z.enum(["vocabulary", "grammar"]).default("vocabulary"),
 })
+
+// Owners manage their own sets; admins also manage public (unowned) sets
+function canManageSet(
+  set: { userId: string | null },
+  ctx: { userId: string; user: Parameters<typeof isAdmin>[0] },
+) {
+  return set.userId === ctx.userId || (set.userId === null && isAdmin(ctx.user))
+}
 
 export const setsRouter = router({
   list: publicProcedure
@@ -76,6 +85,8 @@ export const setsRouter = router({
     return attachProgressToSets(sets, ctx)
   }),
 
+  canPublish: publicProcedure.query(({ ctx }) => isAdmin(ctx.user)),
+
   getById: publicProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ ctx, input }) => {
@@ -86,7 +97,7 @@ export const setsRouter = router({
         },
       })
       if (!set) throw new Error("Set not found")
-      return { ...set, canManage: !!ctx.userId && set.userId === ctx.userId }
+      return { ...set, canManage: canManageSet(set, ctx) }
     }),
 
   create: protectedProcedure
@@ -95,14 +106,18 @@ export const setsRouter = router({
         title: z.string().min(1, "Title is required"),
         description: z.string().optional(),
         cards: z.array(cardInput).min(1, "At least 1 card required"),
+        isPublic: z.boolean().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      if (input.isPublic && !isAdmin(ctx.user)) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" })
+      }
       const set = await prisma.flashcardSet.create({
         data: {
           title: input.title,
           description: input.description,
-          userId: ctx.userId,
+          userId: input.isPublic ? null : ctx.userId,
           cards: {
             create: input.cards.map((card, i) => ({
               term: card.term,
@@ -130,7 +145,7 @@ export const setsRouter = router({
         select: { userId: true },
       })
       if (!set) throw new TRPCError({ code: "NOT_FOUND", message: "Set not found" })
-      if (set.userId !== ctx.userId) throw new TRPCError({ code: "FORBIDDEN" })
+      if (!canManageSet(set, ctx)) throw new TRPCError({ code: "FORBIDDEN" })
 
       const lastCard = await prisma.flashcard.findFirst({
         where: { setId: input.id },
@@ -170,34 +185,39 @@ export const setsRouter = router({
         select: { userId: true },
       })
       if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "Set not found" })
-      if (existing.userId !== ctx.userId) throw new TRPCError({ code: "FORBIDDEN" })
+      if (!canManageSet(existing, ctx)) throw new TRPCError({ code: "FORBIDDEN" })
 
-      if (input.cards) {
-        await prisma.flashcard.deleteMany({ where: { setId: input.id } })
-        await prisma.flashcardSet.update({
+      const { cards } = input
+      await prisma.$transaction(async (tx) => {
+        await tx.flashcardSet.update({
           where: { id: input.id },
-          data: {
-            title: input.title,
-            description: input.description,
-            cards: {
-              create: input.cards.map((card, i) => ({
-                term: card.term,
-                definition: card.definition,
-                type: card.type,
-                order: i,
-              })),
-            },
-          },
+          data: { title: input.title, description: input.description, updatedAt: new Date() },
         })
-      } else {
-        await prisma.flashcardSet.update({
-          where: { id: input.id },
-          data: {
-            title: input.title,
-            description: input.description,
-          },
+        if (!cards) return
+
+        // Keep existing card rows so learners' progress is not cascade-deleted
+        const current = await tx.flashcard.findMany({
+          where: { setId: input.id },
+          select: { id: true, term: true },
         })
-      }
+        const termById = new Map(current.map((c) => [c.id, c.term]))
+        const keptIds = cards.flatMap((c) => (c.id && termById.has(c.id) ? [c.id] : []))
+
+        await tx.flashcard.deleteMany({ where: { setId: input.id, id: { notIn: keptIds } } })
+
+        for (const [order, card] of cards.entries()) {
+          const data = { term: card.term, definition: card.definition, type: card.type, order }
+          if (card.id && termById.has(card.id)) {
+            const termChanged = termById.get(card.id) !== card.term
+            await tx.flashcard.update({
+              where: { id: card.id },
+              data: { ...data, ...(termChanged ? { examples: Prisma.DbNull } : {}) },
+            })
+          } else {
+            await tx.flashcard.create({ data: { ...data, setId: input.id } })
+          }
+        }
+      }, { timeout: 30_000 })
 
       return prisma.flashcardSet.findUnique({
         where: { id: input.id },
@@ -213,7 +233,7 @@ export const setsRouter = router({
         select: { userId: true },
       })
       if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "Set not found" })
-      if (existing.userId !== ctx.userId) throw new TRPCError({ code: "FORBIDDEN" })
+      if (!canManageSet(existing, ctx)) throw new TRPCError({ code: "FORBIDDEN" })
       await prisma.flashcardSet.delete({ where: { id: input.id } })
       return { success: true }
     }),

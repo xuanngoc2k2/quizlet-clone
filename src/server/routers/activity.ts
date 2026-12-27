@@ -1,7 +1,8 @@
 import { z } from "zod"
 import { router, publicProcedure } from "../trpc"
+import { localDate } from "@/lib/local-date"
 
-// "YYYY-MM-DD" helper — dùng timezone offset của server, nhưng ta muốn UTC date
+// Cộng trừ trên chuỗi "YYYY-MM-DD" (không phụ thuộc múi giờ)
 function toDateStr(d: Date): string {
   return d.toISOString().slice(0, 10)
 }
@@ -16,7 +17,7 @@ export const activityRouter = router({
     .mutation(async ({ ctx, input }) => {
       if (!ctx.deviceId && !ctx.userId) return null
       const deviceId = ctx.deviceId ?? ctx.userId ?? "anon"
-      const date = toDateStr(new Date())
+      const date = localDate(ctx.tzOffset)
 
       return ctx.prisma.studyActivity.upsert({
         where: { deviceId_date: { deviceId, date } },
@@ -55,8 +56,8 @@ export const activityRouter = router({
     }
 
     const dates = rows.map((r) => r.date)
-    const today = toDateStr(new Date())
-    const yesterday = toDateStr(new Date(Date.now() - 86_400_000))
+    const today = localDate(ctx.tzOffset)
+    const yesterday = localDate(ctx.tzOffset, 1)
 
     // Current streak
     let currentStreak = 0
@@ -104,9 +105,7 @@ export const activityRouter = router({
     if (!ctx.deviceId && !ctx.userId) return []
     const deviceId = ctx.deviceId ?? ctx.userId ?? "anon"
 
-    const oneYearAgo = new Date()
-    oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1)
-    const fromDate = toDateStr(oneYearAgo)
+    const fromDate = localDate(ctx.tzOffset, 366)
 
     const rows = await ctx.prisma.studyActivity.findMany({
       where: ctx.userId

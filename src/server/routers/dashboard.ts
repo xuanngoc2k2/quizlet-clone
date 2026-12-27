@@ -1,5 +1,7 @@
 import { z } from "zod"
 import { router, protectedProcedure } from "../trpc"
+import { dueFilter } from "@/lib/srs"
+import { localDate } from "@/lib/local-date"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -145,10 +147,10 @@ export const dashboardRouter = router({
   summary: protectedProcedure.query(async ({ ctx }) => {
     const userId = ctx.userId
     const now = new Date()
-    const todayStr = toDateStr(now)
+    const todayStr = localDate(ctx.tzOffset)
     const sevenDaysAgo = new Date(now)
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
-    const sevenDaysAgoStr = toDateStr(sevenDaysAgo)
+    const sevenDaysAgoStr = localDate(ctx.tzOffset, 7)
 
     // ── Run all queries in parallel ──────────────────────────────────────────
     const [
@@ -169,7 +171,7 @@ export const dashboardRouter = router({
       ctx.prisma.cardProgress.count({
         where: {
           userId,
-          srsDue: { lte: now },
+          OR: dueFilter(ctx.tzOffset),
           srsState: { not: "new" },
         },
       }),
@@ -247,7 +249,7 @@ export const dashboardRouter = router({
 
     // ── Compute streak ───────────────────────────────────────────────────────
     const dates = streakData.map((r) => r.date)
-    const yesterday = toDateStr(new Date(now.getTime() - 86_400_000))
+    const yesterday = localDate(ctx.tzOffset, 1)
     let currentStreak = 0
     let cursor: string | null =
       dates[0] === todayStr || dates[0] === yesterday ? dates[0] : null
@@ -316,9 +318,7 @@ export const dashboardRouter = router({
     const weeklyChartMap = new Map(weeklyActivity.map((a) => [a.date, a.count]))
     const weeklyChart: Array<{ date: string; count: number }> = []
     for (let i = 6; i >= 0; i--) {
-      const d = new Date(now)
-      d.setDate(d.getDate() - i)
-      const ds = toDateStr(d)
+      const ds = localDate(ctx.tzOffset, i)
       weeklyChart.push({ date: ds, count: weeklyChartMap.get(ds) ?? 0 })
     }
 

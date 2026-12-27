@@ -7,6 +7,8 @@ import { ADMIN_EMAIL } from "@/lib/auth"
 
 export const createTRPCContext = async (opts?: { req: Request }) => {
   const deviceId = opts?.req?.headers?.get("x-device-id") ?? ""
+  const rawOffset = Number(opts?.req?.headers?.get("x-tz-offset") ?? 0)
+  const tzOffset = Number.isFinite(rawOffset) ? Math.min(840, Math.max(-840, rawOffset)) : 0
   const session = await auth()
   const userId = session?.user?.id ?? null
   const user = userId
@@ -19,6 +21,7 @@ export const createTRPCContext = async (opts?: { req: Request }) => {
   return {
     prisma,
     deviceId,
+    tzOffset,
     session,
     userId,
     user,
@@ -60,9 +63,12 @@ const aiProcedure = authenticatedProcedure.use(({ ctx, next }) => {
   return next()
 })
 
+export function isAdmin(user: { role: string; email: string | null } | null) {
+  return user?.role === "ADMIN" || user?.email?.toLowerCase() === ADMIN_EMAIL
+}
+
 const adminProcedure = authenticatedProcedure.use(({ ctx, next }) => {
-  const isAdmin = ctx.user?.role === "ADMIN" || ctx.user?.email?.toLowerCase() === ADMIN_EMAIL
-  if (!isAdmin) {
+  if (!isAdmin(ctx.user)) {
     throw new TRPCError({ code: "FORBIDDEN", message: "Admin access required" })
   }
   return next({

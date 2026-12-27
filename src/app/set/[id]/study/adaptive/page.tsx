@@ -26,6 +26,7 @@ export default function AdaptiveStudyPage() {
   const utils = api.useUtils()
 
   const reviewMutation = api.cardProgress.review.useMutation({
+    meta: { savesProgress: true },
     onSuccess: () => {
       utils.cardProgress.getBySet.invalidate({ setId: id })
       utils.cardProgress.getSrsBySet.invalidate({ setId: id })

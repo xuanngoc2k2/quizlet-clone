@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { router, publicProcedure } from "../trpc"
-import { calculateSRS } from "@/lib/srs"
+import { calculateSRS, dueFilter, isNotYetDue, schedulePractice } from "@/lib/srs"
 import type { SrsCard } from "@/lib/srs"
 
 export const cardProgressRouter = router({
@@ -43,8 +43,9 @@ export const cardProgressRouter = router({
       return result
     }),
 
-  increment: publicProcedure
-    .input(z.object({ setId: z.string(), cardId: z.string() }))
+  // Kết quả đúng/sai từ Learn, Quiz, Spell, Match
+  practice: publicProcedure
+    .input(z.object({ setId: z.string(), cardId: z.string(), correct: z.boolean() }))
     .mutation(async ({ ctx, input }) => {
       if (!ctx.userId && !ctx.deviceId) return
       const deviceId = ctx.deviceId || "anonymous"
@@ -62,21 +63,28 @@ export const cardProgressRouter = router({
         })
       }
 
+      const result = schedulePractice(
+        existing
+          ? { ...existing, srsState: existing.srsState as SrsCard["srsState"] }
+          : { srsInterval: 0, srsEase: 2.5, srsLapses: 0, srsState: "new" },
+        input.correct,
+        ctx.tzOffset,
+      )
+
       if (existing) {
         await ctx.prisma.cardProgress.update({
           where: { id: existing.id },
-          data: {
-            rememberedCount: { increment: 1 },
-          },
+          data: { rememberedCount: { increment: input.correct ? 1 : 0 }, ...result },
         })
       } else {
         await ctx.prisma.cardProgress.create({
           data: {
-            deviceId,
+            deviceId: ctx.userId ? `user:${ctx.userId}` : deviceId,
             cardId: input.cardId,
             setId: input.setId,
-            rememberedCount: 1,
+            rememberedCount: input.correct ? 1 : 0,
             userId: ctx.userId || null,
+            ...result,
           },
         })
       }
@@ -123,7 +131,17 @@ export const cardProgressRouter = router({
             srsState: "new",
           }
 
-      const srsResult = calculateSRS(currentCard, input.rating)
+      // Thẻ dài hạn chưa đến hạn: chỉ "Quên" mới đổi lịch
+      const keepSchedule =
+        !!existing &&
+        input.rating > 0 &&
+        existing.srsInterval >= 1440 &&
+        isNotYetDue({ ...currentCard, srsDue: existing.srsDue }, ctx.tzOffset)
+
+      const srsResult =
+        keepSchedule && existing
+          ? { ...currentCard, srsDue: existing.srsDue }
+          : calculateSRS(currentCard, input.rating)
 
       // Nếu Good hoặc Easy → tăng rememberedCount như cũ để tương thích
       const rememberIncrement = input.rating >= 2 ? 1 : 0
@@ -143,7 +161,7 @@ export const cardProgressRouter = router({
       } else {
         await ctx.prisma.cardProgress.create({
           data: {
-            deviceId,
+            deviceId: ctx.userId ? `user:${ctx.userId}` : deviceId,
             cardId: input.cardId,
             setId: input.setId,
             rememberedCount: rememberIncrement,
@@ -164,11 +182,10 @@ export const cardProgressRouter = router({
   getDueByDevice: publicProcedure
     .query(async ({ ctx }) => {
       if (!ctx.userId && !ctx.deviceId) return []
-      const now = new Date()
       const records = await ctx.prisma.cardProgress.findMany({
         where: ctx.userId
-          ? { userId: ctx.userId, srsDue: { lte: now }, srsState: { not: "new" } }
-          : { deviceId: ctx.deviceId, srsDue: { lte: now }, srsState: { not: "new" } },
+          ? { userId: ctx.userId, OR: dueFilter(ctx.tzOffset), srsState: { not: "new" } }
+          : { deviceId: ctx.deviceId, OR: dueFilter(ctx.tzOffset), srsState: { not: "new" } },
         orderBy: { updatedAt: "desc" },
       })
 
@@ -188,11 +205,10 @@ export const cardProgressRouter = router({
   getDueWithDetails: publicProcedure
     .query(async ({ ctx }) => {
       if (!ctx.userId && !ctx.deviceId) return []
-      const now = new Date()
       const records = await ctx.prisma.cardProgress.findMany({
         where: ctx.userId
-          ? { userId: ctx.userId, srsDue: { lte: now }, srsState: { not: "new" } }
-          : { deviceId: ctx.deviceId, srsDue: { lte: now }, srsState: { not: "new" } },
+          ? { userId: ctx.userId, OR: dueFilter(ctx.tzOffset), srsState: { not: "new" } }
+          : { deviceId: ctx.deviceId, OR: dueFilter(ctx.tzOffset), srsState: { not: "new" } },
         include: {
           card: {
             include: {

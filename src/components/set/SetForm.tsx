@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/Input"
 import { parseImportFile } from "@/lib/set-import"
 import { Download, Plus, Upload, X } from "lucide-react"
 
-type CardRow = { term: string; definition: string; type: "vocabulary" | "grammar" }
+type CardRow = { id?: string; term: string; definition: string; type: "vocabulary" | "grammar" }
 
 type ImportFeedback = { kind: "success" | "error"; text: string }
 

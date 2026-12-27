@@ -12,6 +12,7 @@ export function BrowseSetsPage() {
   const { data: sets, isLoading } = api.sets.list.useQuery({})
   const mySets = api.sets.my.useQuery()
   const browseSets = sets ?? []
+  const { data: canPublish } = api.sets.canPublish.useQuery()
 
   return (
     <div className="flex min-h-screen-safe flex-col">
@@ -68,11 +69,20 @@ export function BrowseSetsPage() {
         )}
 
         <section>
-          <div className="mb-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
-              Build your library
-            </p>
-            <h2 className="mt-1 text-lg font-bold text-slate-900">All Sets</h2>
+          <div className="mb-3 flex items-end justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
+                Build your library
+              </p>
+              <h2 className="mt-1 text-lg font-bold text-slate-900">All Sets</h2>
+            </div>
+            {canPublish && (
+              <Link href="/set/new?public=1">
+                <Button variant="primary" size="sm">
+                  Thêm set công khai
+                </Button>
+              </Link>
+            )}
           </div>
 
           {isLoading ? (

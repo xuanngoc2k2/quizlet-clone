@@ -32,6 +32,7 @@ export interface SrsResult {
 }
 
 const MIN_EASE = 1.3
+const MAX_INTERVAL = 180 * 1440 // trần 180 ngày (phút)
 
 // Các khoảng học ban đầu (phút) cho giai đoạn "learning"
 const LEARNING_STEPS = [1, 10] // 1 phút → 10 phút
@@ -98,6 +99,7 @@ export function calculateSRS(card: SrsCard, rating: SrsRating): SrsResult {
     }
   }
 
+  srsInterval = Math.min(srsInterval, MAX_INTERVAL)
   const srsDue = new Date(now.getTime() + srsInterval * 60 * 1000)
 
   return { srsInterval, srsEase, srsLapses, srsState, srsDue }
@@ -117,11 +119,68 @@ export function formatInterval(minutes: number): string {
 /**
  * Tính preview interval cho 4 nút dựa trên card hiện tại.
  */
-export function getButtonPreviews(card: SrsCard): Record<SrsRating, string> {
+export function getButtonPreviews(
+  card: SrsCard & { srsDue?: Date },
+  tzOffset = 0,
+): Record<SrsRating, string> {
+  // Chưa đến hạn: chỉ "Quên" mới đổi lịch
+  if (card.srsInterval >= GRADUATING_INTERVAL && isNotYetDue(card, tzOffset)) {
+    const again = formatInterval(calculateSRS(card, 0).srsInterval)
+    return { 0: again, 1: "giữ lịch", 2: "giữ lịch", 3: "giữ lịch" }
+  }
   return {
     0: formatInterval(calculateSRS(card, 0).srsInterval),
     1: formatInterval(calculateSRS(card, 1).srsInterval),
     2: formatInterval(calculateSRS(card, 2).srsInterval),
     3: formatInterval(calculateSRS(card, 3).srsInterval),
   }
+}
+
+function endOfLocalDay(tzOffset: number, now = new Date()) {
+  const offsetMs = tzOffset * 60_000
+  const dayMs = 86_400_000
+  const localDay = Math.floor((now.getTime() - offsetMs) / dayMs)
+  return new Date((localDay + 1) * dayMs + offsetMs)
+}
+
+/**
+ * Thẻ đã hẹn và chưa đến hạn. Cùng quy tắc với dueFilter: khoảng từ 1 ngày
+ * trở lên tính đến hết ngày địa phương, bước học ngắn hơn tính theo giờ.
+ */
+export function isNotYetDue(
+  card: SrsCard & { srsDue?: Date },
+  tzOffset: number,
+  now = new Date(),
+) {
+  if (card.srsState === "new" || !card.srsDue) return false
+  return card.srsInterval >= GRADUATING_INTERVAL
+    ? card.srsDue >= endOfLocalDay(tzOffset, now)
+    : card.srsDue > now
+}
+
+/**
+ * Lịch ôn cho kết quả đúng/sai ở Learn, Quiz, Spell, Match.
+ * Trả về null nếu không nên đổi lịch: trả lời đúng một thẻ chưa đến hạn,
+ * để luyện nhiều lần trong ngày không đẩy thẻ ra quá xa.
+ */
+export function schedulePractice(
+  card: SrsCard & { srsDue?: Date },
+  correct: boolean,
+  tzOffset = 0,
+): SrsResult | null {
+  if (correct && isNotYetDue(card, tzOffset)) return null
+  return calculateSRS(card, correct ? 2 : 0)
+}
+
+/**
+ * Điều kiện Prisma cho thẻ đến hạn. Bước học (< 1 ngày) tính theo giờ;
+ * khoảng từ 1 ngày trở lên đến hạn từ đầu ngày theo giờ địa phương.
+ * tzOffset lấy từ Date.getTimezoneOffset() (Việt Nam = -420).
+ */
+export function dueFilter(tzOffset: number, now = new Date()) {
+  const endOfToday = endOfLocalDay(tzOffset, now)
+  return [
+    { srsDue: { lte: now } },
+    { srsInterval: { gte: GRADUATING_INTERVAL }, srsDue: { lt: endOfToday } },
+  ]
 }

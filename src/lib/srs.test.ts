@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { calculateSRS, formatInterval, getButtonPreviews } from "./srs"
+import { isNotYetDue, schedulePractice, dueFilter, calculateSRS, formatInterval, getButtonPreviews } from "./srs"
 import type { SrsCard } from "./srs"
 
 const newCard: SrsCard = {
@@ -103,5 +103,46 @@ describe("getButtonPreviews", () => {
     expect(previews[1]).toBeDefined()
     expect(previews[2]).toBeDefined()
     expect(previews[3]).toBeDefined()
+  })
+})
+
+describe("schedulePractice", () => {
+  const future = new Date(Date.now() + 86_400_000)
+
+  it("đúng nhưng chưa đến hạn → giữ lịch", () => {
+    expect(schedulePractice({ ...reviewCard, srsDue: future }, true)).toBeNull()
+  })
+
+  it("sai → quay về bước học, kể cả chưa đến hạn", () => {
+    expect(schedulePractice({ ...reviewCard, srsDue: future }, false)?.srsState).toBe("learning")
+  })
+
+  it("thẻ mới trả lời đúng → vào lịch ôn", () => {
+    expect(schedulePractice(newCard, true)?.srsState).toBe("learning")
+  })
+})
+
+describe("dueFilter", () => {
+  it("tính cuối ngày theo giờ Việt Nam", () => {
+    const now = new Date("2026-12-27T13:00:00Z") // 20:00 ở Việt Nam
+    expect(dueFilter(-420, now)[1].srsDue).toEqual({ lt: new Date("2026-12-27T17:00:00Z") })
+  })
+})
+
+describe("calculateSRS — trần khoảng ôn", () => {
+  it("không vượt quá 180 ngày", () => {
+    const long: SrsCard = { ...reviewCard, srsInterval: 170 * 1440 }
+    expect(calculateSRS(long, 3).srsInterval).toBe(180 * 1440)
+  })
+})
+
+describe("thẻ chưa đến hạn", () => {
+  const now = new Date("2026-12-27T01:00:00Z") // 08:00 ở Việt Nam
+  const tonight = new Date("2026-12-27T14:00:00Z")
+  const tomorrow = new Date("2026-12-28T01:00:00Z")
+
+  it("đến hạn trong hôm nay thì được chấm", () => {
+    expect(isNotYetDue({ ...reviewCard, srsDue: tonight }, -420, now)).toBe(false)
+    expect(isNotYetDue({ ...reviewCard, srsDue: tomorrow }, -420, now)).toBe(true)
   })
 })

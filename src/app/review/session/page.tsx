@@ -8,7 +8,7 @@ import { ProgressBar } from "@/components/study/ProgressBar"
 import { Button } from "@/components/ui/Button"
 import { MathText } from "@/components/ui/MathText"
 import { SpeakerButton } from "@/components/ui/SpeakerButton"
-import { getButtonPreviews } from "@/lib/srs"
+import { calculateSRS, getButtonPreviews } from "@/lib/srs"
 import type { SrsCard, SrsRating } from "@/lib/srs"
 import { useEffect, useRef, useState, useCallback } from "react"
 import {
@@ -56,6 +56,7 @@ export default function ReviewSessionPage() {
   const utils = api.useUtils()
   const activityMutation = api.activity.log.useMutation()
   const reviewMutation = api.cardProgress.review.useMutation({
+    meta: { savesProgress: true },
     onSuccess: () => {
       utils.cardProgress.getDueWithDetails.invalidate()
       utils.cardProgress.getDueByDevice.invalidate()
@@ -119,6 +120,11 @@ export default function ReviewSessionPage() {
         cardId: currentCard.cardId,
         rating,
       })
+      // Thẻ "Quên" quay lại cuối hàng đợi cho đến khi nhớ được
+      if (rating === 0) {
+        const next = { ...currentCard, ...calculateSRS(toSrsCard(currentCard), rating) }
+        setDeck((d) => [...d, next])
+      }
       if (markCorrect) {
         setCorrectCount((c) => c + 1)
       } else {
@@ -225,7 +231,7 @@ export default function ReviewSessionPage() {
             Hoàn thành! 🎉
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            Bạn đã ôn xong {deck.length} thẻ hôm nay
+            Bạn đã ôn xong {new Set(deck.map((c) => c.cardId)).size} thẻ hôm nay
           </p>
           <div className="mt-4 flex items-center gap-4">
             <span className="flex items-center gap-1.5 text-emerald-600">

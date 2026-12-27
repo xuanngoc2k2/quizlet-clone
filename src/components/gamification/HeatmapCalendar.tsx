@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
+import { localDate } from "@/lib/local-date"
 
 interface HeatmapDay {
   date: string // "YYYY-MM-DD"
@@ -35,8 +36,7 @@ export function HeatmapCalendar({ data }: HeatmapCalendarProps) {
     for (const d of data) countMap.set(d.date, d.count)
 
     // Build 52 full weeks (364 days) ending today
-    const today = new Date()
-    today.setUTCHours(0, 0, 0, 0)
+    const today = new Date(localDate(new Date().getTimezoneOffset()))
 
     // Start from 51 weeks ago, on Sunday
     const start = new Date(today)
@@ -103,7 +103,7 @@ export function HeatmapCalendar({ data }: HeatmapCalendarProps) {
             {weeks.map((week, wi) => (
               <div key={wi} className="flex flex-col gap-[3px]">
                 {week.map((day) => {
-                  const isFuture = day.date > toDateStr(new Date())
+                  const isFuture = day.date > localDate(new Date().getTimezoneOffset())
                   return (
                     <div
                       key={day.date}

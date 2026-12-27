@@ -35,7 +35,8 @@ export default function MatchPage() {
   const rememberedFilter = (searchParams.get("remembered") ?? "all") as "all" | "0" | "1" | "2" | "3"
   const { data: cardProgress = {} } = api.cardProgress.getBySet.useQuery({ setId: id })
   const utils = api.useUtils()
-  const incrementMutation = api.cardProgress.increment.useMutation({
+  const practiceMutation = api.cardProgress.practice.useMutation({
+    meta: { savesProgress: true },
     onSuccess: () => utils.cardProgress.getBySet.invalidate({ setId: id }),
   })
   const cardItems = useMemo(
@@ -94,10 +95,12 @@ export default function MatchPage() {
 
     if (first.pairId === matchCard.pairId && first.type !== matchCard.type) {
       setMatchedIds((prev) => new Set([...Array.from(prev), first.id, matchCard.id]))
-      incrementMutation.mutate({ setId: id, cardId: matchCard.pairId })
+      practiceMutation.mutate({ setId: id, cardId: matchCard.pairId, correct: true })
+    } else if (first.type !== matchCard.type) {
+      practiceMutation.mutate({ setId: id, cardId: first.pairId, correct: false })
     }
     setSelectedId(null)
-  }, [selectedId, gameCards, matchedIds, id, incrementMutation])
+  }, [selectedId, gameCards, matchedIds, id, practiceMutation])
 
   function handleRetry() {
     setGameCards(prepareCards(cardItems))

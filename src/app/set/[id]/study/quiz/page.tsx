@@ -36,7 +36,8 @@ export default function QuizPage() {
   const rememberedFilter = (searchParams.get("remembered") ?? "all") as "all" | "0" | "1" | "2" | "3"
   const { data: cardProgress = {} } = api.cardProgress.getBySet.useQuery({ setId: id })
   const utils = api.useUtils()
-  const incrementMutation = api.cardProgress.increment.useMutation({
+  const practiceMutation = api.cardProgress.practice.useMutation({
+    meta: { savesProgress: true },
     onSuccess: () => utils.cardProgress.getBySet.invalidate({ setId: id }),
   })
   const cardItems = useMemo(
@@ -66,11 +67,12 @@ export default function QuizPage() {
     const isCorrect = option === questions[currentQ].correctAnswer
     if (isCorrect) {
       setCorrect((p) => p + 1)
-      incrementMutation.mutate({ setId: id, cardId: questions[currentQ].cardId })
+      practiceMutation.mutate({ setId: id, cardId: questions[currentQ].cardId, correct: true })
     } else {
       setIncorrect((p) => p + 1)
+      practiceMutation.mutate({ setId: id, cardId: questions[currentQ].cardId, correct: false })
     }
-  }, [selected, currentQ, questions, id, incrementMutation])
+  }, [selected, currentQ, questions, id, practiceMutation])
 
   function handleNext() {
     if (currentQ + 1 >= questions.length) {

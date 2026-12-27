@@ -34,6 +34,7 @@ export default function FlashcardPage() {
   const utils = api.useUtils()
 
   const reviewMutation = api.cardProgress.review.useMutation({
+    meta: { savesProgress: true },
     onSuccess: () => {
       utils.cardProgress.getBySet.invalidate({ setId: id })
       utils.cardProgress.getSrsBySet.invalidate({ setId: id })
@@ -92,7 +93,7 @@ export default function FlashcardPage() {
     ? (srsProgress[engine.currentCard.id] ?? DEFAULT_SRS_CARD)
     : DEFAULT_SRS_CARD
 
-  const buttonPreviews = getButtonPreviews(currentSrsCard)
+  const buttonPreviews = getButtonPreviews(currentSrsCard, new Date().getTimezoneOffset())
 
   // Hàm xử lý đánh giá SRS + chuyển card
   const handleReview = useCallback(

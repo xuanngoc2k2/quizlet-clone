@@ -38,7 +38,8 @@ export default function LearnPage() {
   const rememberedFilter = (searchParams.get("remembered") ?? "all") as "all" | "0" | "1" | "2" | "3"
   const { data: cardProgress = {} } = api.cardProgress.getBySet.useQuery({ setId: id })
   const utils = api.useUtils()
-  const incrementMutation = api.cardProgress.increment.useMutation({
+  const practiceMutation = api.cardProgress.practice.useMutation({
+    meta: { savesProgress: true },
     onSuccess: () => utils.cardProgress.getBySet.invalidate({ setId: id }),
   })
   const cards = useMemo(
@@ -83,9 +84,10 @@ export default function LearnPage() {
 
   function handleNext() {
     if (lastCorrect) {
-      if (engine.currentCard) incrementMutation.mutate({ setId: id, cardId: engine.currentCard.id })
+      if (engine.currentCard) practiceMutation.mutate({ setId: id, cardId: engine.currentCard.id, correct: true })
       engine.markCorrect()
     } else {
+      if (engine.currentCard) practiceMutation.mutate({ setId: id, cardId: engine.currentCard.id, correct: false })
       engine.markIncorrect()
     }
     setAnswer("")
