@@ -10,6 +10,7 @@ import { BottomNav } from "@/components/layout/BottomNav"
 import { Button } from "@/components/ui/Button"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { updateSetProgress } from "@/lib/local-storage"
+import { matchedCardId } from "@/lib/match"
 import { shuffleArray } from "@/lib/utils"
 import { Sparkles, RotateCw, Clock } from "lucide-react"
 
@@ -91,14 +92,18 @@ export default function MatchPage() {
       return
     }
 
-    if (first.pairId === matchCard.pairId && first.type !== matchCard.type) {
-      setMatchedIds((prev) => new Set([...Array.from(prev), first.id, matchCard.id]))
-      practiceMutation.mutate({ setId: id, cardId: matchCard.pairId, correct: true })
-    } else if (first.type !== matchCard.type) {
-      practiceMutation.mutate({ setId: id, cardId: first.pairId, correct: false })
+    if (first.type !== matchCard.type) {
+      const [term, definition] = first.type === "term" ? [first, matchCard] : [matchCard, first]
+      const cardId = matchedCardId(cardItems, term.pairId, definition.pairId)
+      if (cardId) {
+        setMatchedIds((prev) => new Set([...Array.from(prev), first.id, matchCard.id]))
+        practiceMutation.mutate({ setId: id, cardId, correct: true })
+      } else {
+        practiceMutation.mutate({ setId: id, cardId: first.pairId, correct: false })
+      }
     }
     setSelectedId(null)
-  }, [selectedId, gameCards, matchedIds, id, practiceMutation])
+  }, [selectedId, gameCards, matchedIds, cardItems, id, practiceMutation])
 
   function handleRetry() {
     setGameCards(prepareCards(cardItems))

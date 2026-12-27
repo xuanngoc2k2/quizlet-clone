@@ -8,7 +8,7 @@ import { useStudyCards } from "@/hooks/useStudyCards"
 import { Header } from "@/components/layout/Header"
 import { BottomNav } from "@/components/layout/BottomNav"
 import { Button } from "@/components/ui/Button"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { updateSetProgress } from "@/lib/local-storage"
 import { shuffleArray } from "@/lib/utils"
 import { CheckCircle2, XCircle, Sparkles, RotateCw } from "lucide-react"
@@ -47,17 +47,19 @@ export default function QuizPage() {
   const [correct, setCorrect] = useState(0)
   const [incorrect, setIncorrect] = useState(0)
   const [finished, setFinished] = useState(false)
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const [elapsed, setElapsed] = useState(0)
 
-  const questions = useMemo(() => generateQuestions(cardItems), [cardItems])
+  // Mỗi lần Retry tăng round để xáo lại câu hỏi và đáp án
+  const [round, setRound] = useState(0)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const questions = useMemo(() => generateQuestions(cardItems), [cardItems, round])
 
+  // Đồng hồ chạy khi đang làm bài, dừng khi xong và chạy lại khi Retry
   useEffect(() => {
-    timerRef.current = setInterval(() => setElapsed((p) => p + 1), 1000)
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current)
-    }
-  }, [])
+    if (finished) return
+    const interval = setInterval(() => setElapsed((p) => p + 1), 1000)
+    return () => clearInterval(interval)
+  }, [finished])
 
   const handleSelect = useCallback((option: string) => {
     if (selected) return
@@ -75,7 +77,6 @@ export default function QuizPage() {
   function handleNext() {
     if (currentQ + 1 >= questions.length) {
       setFinished(true)
-      if (timerRef.current) clearInterval(timerRef.current)
       updateSetProgress(id, "quiz", {
         correct,
         incorrect,
@@ -125,7 +126,7 @@ export default function QuizPage() {
             <T k="Time:" />{" "}{Math.floor(elapsed / 60)}m {elapsed % 60}s
           </p>
           <div className="mt-8 flex gap-3">
-            <Button onClick={() => { setCurrentQ(0); setCorrect(0); setIncorrect(0); setFinished(false); setSelected(null); setElapsed(0) }} variant="secondary">
+            <Button onClick={() => { setCurrentQ(0); setCorrect(0); setIncorrect(0); setFinished(false); setSelected(null); setElapsed(0); setRound((r) => r + 1) }} variant="secondary">
               <RotateCw className="h-4 w-4" />
               <T k="Retry" />
             </Button>
