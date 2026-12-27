@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { router, publicProcedure } from "../trpc"
 import { localDate } from "@/lib/local-date"
+import { logStudyActivity } from "../lib/study-activity"
 
 // Cộng trừ trên chuỗi "YYYY-MM-DD" (không phụ thuộc múi giờ)
 function toDateStr(d: Date): string {
@@ -15,23 +16,7 @@ export const activityRouter = router({
   log: publicProcedure
     .input(z.object({ count: z.number().min(1).default(1) }))
     .mutation(async ({ ctx, input }) => {
-      if (!ctx.deviceId && !ctx.userId) return null
-      const deviceId = ctx.deviceId ?? ctx.userId ?? "anon"
-      const date = localDate(ctx.tzOffset)
-
-      return ctx.prisma.studyActivity.upsert({
-        where: { deviceId_date: { deviceId, date } },
-        create: {
-          deviceId,
-          date,
-          count: input.count,
-          ...(ctx.userId ? { userId: ctx.userId } : {}),
-        },
-        update: {
-          count: { increment: input.count },
-          ...(ctx.userId ? { userId: ctx.userId } : {}),
-        },
-      })
+      return logStudyActivity(ctx, input.count)
     }),
 
   /**
@@ -49,6 +34,8 @@ export const activityRouter = router({
         : { deviceId },
       orderBy: { date: "desc" },
       select: { date: true },
+      // Học trên nhiều thiết bị tạo nhiều bản ghi cùng ngày
+      distinct: ["date"],
     })
 
     if (rows.length === 0) {
@@ -115,6 +102,9 @@ export const activityRouter = router({
       orderBy: { date: "asc" },
     })
 
-    return rows.map((r) => ({ date: r.date, count: r.count }))
+    // Cộng dồn các thiết bị trong cùng một ngày
+    const byDate = new Map<string, number>()
+    for (const r of rows) byDate.set(r.date, (byDate.get(r.date) ?? 0) + r.count)
+    return Array.from(byDate, ([date, count]) => ({ date, count }))
   }),
 })

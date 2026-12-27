@@ -160,7 +160,6 @@ export const dashboardRouter = router({
       allCardProgress,
       recentTestAttempts,
       recentTestHistories,
-      todayActivity,
       weeklyActivity,
       streakData,
     ] = await Promise.all([
@@ -223,12 +222,6 @@ export const dashboardRouter = router({
         },
       }),
 
-      // 7. Today's study activity
-      ctx.prisma.studyActivity.findFirst({
-        where: { userId, date: todayStr },
-        select: { count: true },
-      }),
-
       // 8. Weekly activity (last 7 days)
       ctx.prisma.studyActivity.findMany({
         where: {
@@ -244,6 +237,7 @@ export const dashboardRouter = router({
         where: { userId },
         orderBy: { date: "desc" },
         select: { date: true },
+        distinct: ["date"],
       }),
     ])
 
@@ -315,7 +309,10 @@ export const dashboardRouter = router({
         : null
 
     // Weekly chart data: fill missing days with 0
-    const weeklyChartMap = new Map(weeklyActivity.map((a) => [a.date, a.count]))
+    const weeklyChartMap = new Map<string, number>()
+    for (const a of weeklyActivity) {
+      weeklyChartMap.set(a.date, (weeklyChartMap.get(a.date) ?? 0) + a.count)
+    }
     const weeklyChart: Array<{ date: string; count: number }> = []
     for (let i = 6; i >= 0; i--) {
       const ds = localDate(ctx.tzOffset, i)
@@ -359,7 +356,7 @@ export const dashboardRouter = router({
     }))
 
     // ── Today's tasks (simplified: due review + new vocab sets) ─────────────
-    const todayCompletedCards = todayActivity?.count ?? 0
+    const todayCompletedCards = weeklyChartMap.get(todayStr) ?? 0
     // Simple heuristic: if user has due cards, that's the main task.
     // We define 3 task slots: Review (if due), Vocabulary (if has sets), Test (always)
     const totalTasks = dueCards > 0 ? 3 : 2

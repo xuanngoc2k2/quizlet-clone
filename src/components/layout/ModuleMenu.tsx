@@ -5,6 +5,7 @@ import { T } from "@/lib/i18n"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ChevronDown, type LucideIcon } from "lucide-react"
+import { useEffect, useRef } from "react"
 
 export type ModuleMenuItem = {
   href: string
@@ -24,9 +25,30 @@ export function ModuleMenu({ label, icon: Icon, items, compact = false }: Module
   const isActive = items.some((item) =>
     item.href === "/" ? pathname === "/" : pathname.startsWith(item.href.split("?")[0]),
   )
+  const menuRef = useRef<HTMLDetailsElement>(null)
+
+  // <details> không tự đóng: đóng khi chạm/focus ra ngoài (kể cả menu khác) hoặc nhấn Escape
+  useEffect(() => {
+    const close = () => menuRef.current?.removeAttribute("open")
+    const handleOutside = (event: Event) => {
+      if (!menuRef.current?.contains(event.target as Node)) close()
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close()
+    }
+
+    document.addEventListener("pointerdown", handleOutside)
+    document.addEventListener("focusin", handleOutside)
+    document.addEventListener("keydown", handleKeyDown)
+    return () => {
+      document.removeEventListener("pointerdown", handleOutside)
+      document.removeEventListener("focusin", handleOutside)
+      document.removeEventListener("keydown", handleKeyDown)
+    }
+  }, [])
 
   return (
-    <details className="group relative">
+    <details ref={menuRef} className="group relative">
       <summary
         className={`flex cursor-pointer list-none items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors [&::-webkit-details-marker]:hidden ${
           isActive
@@ -49,6 +71,7 @@ export function ModuleMenu({ label, icon: Icon, items, compact = false }: Module
           <Link
             key={item.href}
             href={item.href}
+            onClick={() => menuRef.current?.removeAttribute("open")}
             className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-slate-50"
           >
             <span className="block text-sm font-semibold text-slate-800"><T k={item.label} /></span>

@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { router, publicProcedure } from "../trpc"
+import { logStudyActivity } from "../lib/study-activity"
 import { calculateSRS, dueFilter, isNotYetDue, schedulePractice } from "@/lib/srs"
 import type { SrsCard } from "@/lib/srs"
 
@@ -74,7 +75,8 @@ export const cardProgressRouter = router({
       if (existing) {
         await ctx.prisma.cardProgress.update({
           where: { id: existing.id },
-          data: { rememberedCount: { increment: input.correct ? 1 : 0 }, ...result },
+          // Trả lời sai: đếm lại từ 0 để thẻ rời nhóm "đã nhớ nhiều lần"
+          data: { rememberedCount: input.correct ? { increment: 1 } : 0, ...result },
         })
       } else {
         await ctx.prisma.cardProgress.create({
@@ -88,6 +90,8 @@ export const cardProgressRouter = router({
           },
         })
       }
+
+      await logStudyActivity(ctx)
     }),
 
   // Đánh giá thẻ với SRS (Again/Hard/Good/Easy)
@@ -150,7 +154,8 @@ export const cardProgressRouter = router({
         await ctx.prisma.cardProgress.update({
           where: { id: existing.id },
           data: {
-            rememberedCount: { increment: rememberIncrement },
+            // "Quên": đếm lại từ 0
+            rememberedCount: input.rating === 0 ? 0 : { increment: rememberIncrement },
             srsInterval: srsResult.srsInterval,
             srsEase: srsResult.srsEase,
             srsLapses: srsResult.srsLapses,
@@ -174,6 +179,8 @@ export const cardProgressRouter = router({
           },
         })
       }
+
+      await logStudyActivity(ctx)
 
       return srsResult
     }),
