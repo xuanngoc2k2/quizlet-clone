@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { api } from "@/lib/trpc-provider"
 import { useStudyEngine } from "@/hooks/useStudyEngine"
@@ -100,7 +102,7 @@ export default function LearnPage() {
       <div className="flex min-h-screen-safe flex-col">
         <Header />
         <main className="flex flex-1 items-center justify-center px-4">
-          <p className="text-slate-500">No cards in this set</p>
+          <p className="text-slate-500"><T k="No cards in this set" /></p>
         </main>
         <BottomNav />
       </div>
@@ -115,7 +117,7 @@ export default function LearnPage() {
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-emerald-500 shadow-lg">
             <Sparkles className="h-8 w-8 text-white" />
           </div>
-          <h2 className="font-display text-2xl font-bold text-slate-900">Complete!</h2>
+          <h2 className="font-display text-2xl font-bold text-slate-900"><T k="Complete!" /></h2>
           <div className="mt-4 flex items-center gap-4">
             <span className="flex items-center gap-1.5 text-emerald-600">
               <CheckCircle2 className="h-5 w-5" />
@@ -128,15 +130,15 @@ export default function LearnPage() {
             </span>
           </div>
           <p className="mt-2 text-sm text-slate-500">
-            Time: {Math.floor(timer.elapsed / 60)}m {timer.elapsed % 60}s
+            <T k="Time:" />{" "}{Math.floor(timer.elapsed / 60)}m {timer.elapsed % 60}s
           </p>
           <div className="mt-8 flex gap-3">
             <Button onClick={engine.reset} variant="secondary">
               <RotateCw className="h-4 w-4" />
-              Study Again
+              <T k="Study Again" />
             </Button>
             <Button onClick={() => router.push(`/set/${id}`)} variant="gradient">
-              Back to Set
+              <T k="Back to Set" />
             </Button>
           </div>
         </main>
@@ -158,7 +160,7 @@ export default function LearnPage() {
 
         <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
           <div className="mb-3 flex items-center justify-center gap-2">
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Term</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-slate-500"><T k="Term" /></p>
             {engine.currentCard && <SpeakerButton text={engine.currentCard.term} lang="ko-KR" />}
           </div>
           <p className="text-xl font-semibold text-slate-900 whitespace-pre-wrap"><MathText text={engine.currentCard?.term ?? ""} /></p>
@@ -167,11 +169,11 @@ export default function LearnPage() {
         {showResult ? (
           <div className="flex flex-col items-center gap-4">
             <div className={`w-full rounded-xl p-4 text-center ${lastCorrect ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>
-              <p className="font-medium">{lastCorrect ? "Correct!" : "Incorrect"}</p>
+              <p className="font-medium">{lastCorrect ? "Correct!" : <T k="Incorrect" />}</p>
               <p className="mt-1 text-sm whitespace-pre-wrap"><MathText text={engine.currentCard?.definition ?? ""} /></p>
             </div>
             <Button onClick={handleNext} variant="gradient" className="w-full">
-              {lastCorrect ? "Next" : "Try Again Later"}
+              {lastCorrect ? <T k="Next" /> : <T k="Try Again Later" />}
             </Button>
           </div>
         ) : (
@@ -184,7 +186,7 @@ export default function LearnPage() {
               autoFocus
             />
             <Button type="submit" variant="gradient" disabled={!answer.trim()}>
-              Check Answer
+              <T k="Check Answer" />
             </Button>
           </form>
         )}

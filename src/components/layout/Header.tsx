@@ -1,5 +1,7 @@
 "use client"
 
+import { LanguageToggle, useI18n } from "@/lib/i18n"
+
 import Link from "next/link"
 import { useState } from "react"
 import { Search, GraduationCap, BookOpen, Sparkles, PenLine } from "lucide-react"
@@ -8,6 +10,7 @@ import { ModuleMenu, learnMenuItems, practiceMenuItems, writingMenuItems } from 
 
 export function Header() {
   const [search, setSearch] = useState("")
+  const { t } = useI18n()
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white">
@@ -32,7 +35,7 @@ export function Header() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="search"
-            placeholder="Search sets..."
+            placeholder={t("Search sets...")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => {
@@ -44,7 +47,10 @@ export function Header() {
           />
         </div>
         <div className="flex flex-1 justify-end">
-          <UserMenu />
+          <div className="flex items-center gap-2">
+            <LanguageToggle />
+            <UserMenu />
+          </div>
         </div>
       </div>
     </header>

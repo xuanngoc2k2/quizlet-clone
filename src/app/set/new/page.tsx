@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { useSession } from "next-auth/react"
@@ -42,13 +44,13 @@ export default function CreateSetPage({ searchParams }: { searchParams: { public
       <div className="flex min-h-screen-safe flex-col">
         <Header />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 pt-6 sm:px-6 md:px-8">
-          <h1 className="mb-4 font-display text-2xl font-bold text-slate-900">Create Set</h1>
+          <h1 className="mb-4 font-display text-2xl font-bold text-slate-900"><T k="Create Set" /></h1>
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 py-16 text-center">
             <LogIn className="mb-3 h-10 w-10 text-slate-400" />
             <p className="text-lg font-medium text-slate-500">Sign in to create sets</p>
             <p className="mb-6 text-sm text-slate-500">Your sets will be saved to your account</p>
             <Link href="/login">
-              <Button variant="primary">Sign in</Button>
+              <Button variant="primary"><T k="Sign in" /></Button>
             </Link>
           </div>
         </main>
@@ -61,7 +63,7 @@ export default function CreateSetPage({ searchParams }: { searchParams: { public
     <div className="flex min-h-screen-safe flex-col">
       <Header />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 pt-6 sm:px-6 md:px-8">
-        <h1 className="mb-6 font-display text-2xl font-bold text-slate-900">Create Set</h1>
+        <h1 className="mb-6 font-display text-2xl font-bold text-slate-900"><T k="Create Set" /></h1>
         {canPublish && (
           <label className="mb-4 flex items-center gap-2 text-sm font-medium text-slate-700">
             <input

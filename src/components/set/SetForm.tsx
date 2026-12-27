@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useRef, useState } from "react"
 import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
@@ -97,7 +99,7 @@ export function SetForm({
           required
         />
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium text-primary-700">Description (optional)</label>
+          <label className="text-sm font-medium text-primary-700"><T k="Description (optional)" /></label>
           <textarea
             placeholder="Describe your set..."
             value={description}
@@ -212,7 +214,7 @@ export function SetForm({
         )}
         <Button type="button" variant="secondary" onClick={addCard} className="w-full">
           <Plus className="h-4 w-4" />
-          Add Card
+          <T k="Add Card" />
         </Button>
         <Button
           type="submit"

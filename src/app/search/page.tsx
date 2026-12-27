@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { api } from "@/lib/trpc-provider"
@@ -21,7 +23,7 @@ function SearchContent() {
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6 md:px-8 pb-24 pt-6">
-      <h1 className="mb-1 font-display text-2xl font-bold text-primary-900">Search</h1>
+      <h1 className="mb-1 font-display text-2xl font-bold text-primary-900"><T k="Search" /></h1>
       {query && (
         <p className="mb-6 text-sm text-primary-500">
           Results for &quot;<span className="font-medium">{query}</span>&quot;

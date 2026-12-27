@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ChevronDown, type LucideIcon } from "lucide-react"
@@ -33,7 +35,7 @@ export function ModuleMenu({ label, icon: Icon, items, compact = false }: Module
         } ${compact ? "min-h-[44px] flex-col gap-0.5 px-2 text-[10px] sm:text-xs" : ""}`}
       >
         <Icon className={compact ? "h-5 w-5" : "h-4 w-4"} />
-        <span>{label}</span>
+        <span><T k={label} /></span>
         {!compact && (
           <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
         )}
@@ -49,9 +51,9 @@ export function ModuleMenu({ label, icon: Icon, items, compact = false }: Module
             href={item.href}
             className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-slate-50"
           >
-            <span className="block text-sm font-semibold text-slate-800">{item.label}</span>
+            <span className="block text-sm font-semibold text-slate-800"><T k={item.label} /></span>
             {item.description && (
-              <span className="mt-0.5 block text-xs text-slate-500">{item.description}</span>
+              <span className="mt-0.5 block text-xs text-slate-500"><T k={item.description} /></span>
             )}
           </Link>
         ))}

@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { AlertTriangle, TrendingUp, CheckCircle, HelpCircle } from "lucide-react"
 
 type WeakAreaSeverity = "weak" | "needs_practice" | "good" | "insufficient_data"
@@ -46,7 +48,7 @@ export function WeakAreas({
   return (
     <div className="card-base h-full flex flex-col">
       <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-slate-500">
-        Weak Areas
+        <T k="Weak Areas" />
       </h2>
 
       {displayAreas.length === 0 ? (
@@ -82,7 +84,7 @@ export function WeakAreas({
                   <p className="font-semibold text-slate-900">
                     {area.accuracy != null ? `${Math.round(area.accuracy * 100)}%` : "-"}
                   </p>
-                  <p className="text-[10px] text-slate-500">Accuracy</p>
+                  <p className="text-[10px] text-slate-500"><T k="Accuracy" /></p>
                 </div>
               </div>
             )

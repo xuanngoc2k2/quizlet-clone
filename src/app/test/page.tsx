@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useState, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { api } from "@/lib/trpc-provider"
@@ -170,7 +172,7 @@ function TestContent() {
               <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-orange-500 shadow-sm">
                 <Sparkles className="h-6 w-6 text-white" />
               </div>
-              <h1 className="font-display text-2xl font-bold text-slate-900">Test Generator</h1>
+              <h1 className="font-display text-2xl font-bold text-slate-900"><T k="Test Generator" /></h1>
               <p className="mt-1 text-sm text-slate-500">
                 30 câu — 4 phần: Trắc nghiệm, Chia từ, Đồng nghĩa, Dịch Việt→Hàn
               </p>
@@ -320,7 +322,7 @@ function TestContent() {
                     ) : (
                       <Sparkles className="h-4 w-4" />
                     )}
-                    Generate
+                    <T k="Generate" />
                   </Button>
                 </div>
 

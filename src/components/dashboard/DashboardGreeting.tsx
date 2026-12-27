@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useSession } from "next-auth/react"
 import { Flame } from "lucide-react"
 
@@ -30,7 +32,7 @@ export function DashboardGreeting({ streak, goal, isLoading }: DashboardGreeting
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="font-display text-xl font-bold sm:text-2xl">
-            {greeting}, {firstName} 👋
+            <T k={greeting} />, {firstName} 👋
           </h1>
           <p className="mt-1 text-sm text-primary-100">
             Let&apos;s continue your TOPIK journey.
@@ -49,7 +51,7 @@ export function DashboardGreeting({ streak, goal, isLoading }: DashboardGreeting
                 {goal.examType === "TOPIK_I" ? "TOPIK I" : "TOPIK II"}
               </span>
               <span className="rounded-full bg-white/15 px-3 py-1 font-medium">
-                Target Level {goal.targetLevel}
+                <T k="Target Level" />{" "}{goal.targetLevel}
               </span>
               {goal.daysRemaining !== null && (
                 <span className="rounded-full bg-white/15 px-3 py-1 font-medium">
@@ -71,7 +73,7 @@ export function DashboardGreeting({ streak, goal, isLoading }: DashboardGreeting
           <div className="shrink-0 flex flex-col items-center gap-0.5 rounded-2xl bg-white/15 px-3 py-2 text-center">
             <Flame className="h-5 w-5 text-orange-300" />
             <span className="text-lg font-bold leading-none">{streak}</span>
-            <span className="text-[10px] text-primary-100">day streak</span>
+            <span className="text-[10px] text-primary-100"><T k="day streak" /></span>
           </div>
         )}
       </div>

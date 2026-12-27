@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useState } from "react"
 import { api } from "@/lib/trpc-provider"
 import { BookOpen, Check, Search } from "lucide-react"
@@ -56,7 +58,7 @@ export function SetPicker({ selectedId, onSelect }: SetPickerProps) {
                     selected ? "text-primary-200" : "text-primary-400"
                   }`}
                 >
-                  {set._count.cards} cards
+                  {set._count.cards}{" "}<T k="cards" />
                 </span>
                 {selected && <Check className="h-4 w-4 shrink-0" />}
               </button>

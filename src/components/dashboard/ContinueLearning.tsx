@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import Link from "next/link"
 import { ChevronRight, FileText } from "lucide-react"
 
@@ -38,13 +40,13 @@ export function ContinueLearning({
     <div className="card-base">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">
-          Continue Learning
+          <T k="Continue Learning" />
         </h2>
         <Link
           href="/my-sets"
           className="flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-700 transition-colors"
         >
-          View All <ChevronRight className="h-3 w-3" />
+          <T k="View All" />{" "}<ChevronRight className="h-3 w-3" />
         </Link>
       </div>
 
@@ -58,7 +60,7 @@ export function ContinueLearning({
             <div>
               <div className="mb-2 flex items-center gap-2 text-slate-500">
                 <FileText className="h-4 w-4" />
-                <span className="text-xs font-medium uppercase">{set.totalCards} cards</span>
+                <span className="text-xs font-medium uppercase">{set.totalCards}{" "}<T k="cards" /></span>
               </div>
               <h3 className="line-clamp-2 font-semibold text-slate-900 group-hover:text-primary-600 transition-colors">
                 {set.title}
@@ -67,7 +69,7 @@ export function ContinueLearning({
             
             <div className="mt-4">
               <div className="mb-1.5 flex justify-between text-xs text-slate-500">
-                <span>Mastered</span>
+                <span><T k="Mastered" /></span>
                 <span className="font-semibold">{set.progressPercent}%</span>
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-primary-100">

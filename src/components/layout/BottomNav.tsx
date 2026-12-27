@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Home, BookOpen, Sparkles, MoreHorizontal, PenLine } from "lucide-react"
@@ -55,7 +57,7 @@ function BottomHomeLink() {
         <span className="absolute -top-px left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-primary-500" />
       )}
       <Home className="h-5 w-5" />
-      <span className={isActive ? "font-semibold" : "font-medium"}>Home</span>
+      <span className={isActive ? "font-semibold" : "font-medium"}><T k="Home" /></span>
     </Link>
   )
 }

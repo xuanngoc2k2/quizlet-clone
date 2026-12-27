@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import Link from "next/link"
 import { useParams, useSearchParams } from "next/navigation"
 import { useMemo, useState } from "react"
@@ -77,7 +79,7 @@ export default function StudyHubPage() {
           className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 transition-colors hover:text-slate-700"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to set
+          <T k="Back to set" />
         </Link>
 
         <div className="mb-5">
@@ -118,7 +120,7 @@ export default function StudyHubPage() {
                   </h3>
                   <p className="text-xs text-slate-500">{mode.desc}</p>
                 </div>
-                <span className="text-xs font-medium text-slate-500">{counts[filter]} cards</span>
+                <span className="text-xs font-medium text-slate-500">{counts[filter]}{" "}<T k="cards" /></span>
                 {modeProgress && filter === "all" && (
                   <span className="text-xs font-semibold text-slate-500">
                     {Math.round(

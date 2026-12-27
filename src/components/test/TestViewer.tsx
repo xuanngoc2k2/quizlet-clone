@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { Fragment, useState } from "react"
 import { api } from "@/lib/trpc-provider"
 import { Button } from "@/components/ui/Button"
@@ -251,7 +253,7 @@ export function TestViewer({ test, testHistoryId, onReset, setId }: { test: Test
             onClick={handleSubmit}
             disabled={grade.isLoading}
           >
-            Submit Answers
+            <T k="Submit Answers" />
           </Button>
         </div>
       </div>
@@ -265,7 +267,7 @@ export function TestViewer({ test, testHistoryId, onReset, setId }: { test: Test
         <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-emerald-500 shadow-lg">
           <Sparkles className="h-10 w-10 text-white" />
         </div>
-        <h2 className="font-display text-2xl font-bold text-primary-900">Test Complete!</h2>
+        <h2 className="font-display text-2xl font-bold text-primary-900"><T k="Test Complete!" /></h2>
         <div className="mt-4 text-center">
           <span className="text-4xl font-bold text-primary-900">{gradeResult!.totalCorrect}</span>
           <span className="text-2xl text-primary-400">/{gradeResult!.totalQuestions}</span>
@@ -285,7 +287,7 @@ export function TestViewer({ test, testHistoryId, onReset, setId }: { test: Test
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Button onClick={onReset} variant="secondary">
             <RotateCw className="h-4 w-4" />
-            New Test
+            <T k="New Test" />
           </Button>
           <Button
             onClick={() => { setReviewFilter("wrong"); setShowExplanations(true) }}
@@ -295,7 +297,7 @@ export function TestViewer({ test, testHistoryId, onReset, setId }: { test: Test
             Ôn câu sai ({wrongCount})
           </Button>
           <Button onClick={() => { setReviewFilter("all"); setShowExplanations(true) }} variant="gradient">
-            Review Answers
+            <T k="Review Answers" />
           </Button>
         </div>
       </div>
@@ -319,9 +321,9 @@ export function TestViewer({ test, testHistoryId, onReset, setId }: { test: Test
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-display text-lg font-bold text-primary-900">Review</h2>
+        <h2 className="font-display text-lg font-bold text-primary-900"><T k="Review" /></h2>
         <Button onClick={() => setShowExplanations(false)} variant="secondary" size="sm">
-          Back
+          <T k="Back" />
         </Button>
       </div>
 
@@ -455,7 +457,7 @@ export function TestViewer({ test, testHistoryId, onReset, setId }: { test: Test
                     </p>
                     <div className="flex flex-col gap-1 text-xs">
                       <p>
-                        <span className="font-medium text-primary-600">Your answer: </span>
+                        <span className="font-medium text-primary-600"><T k="Your answer:" />{" "}</span>
                         <span className={r.isCorrect ? "text-emerald-600" : "text-red-500"}>
                           {r.userAnswer || "(empty)"}
                         </span>
@@ -506,7 +508,7 @@ export function TestViewer({ test, testHistoryId, onReset, setId }: { test: Test
       <div className="mt-6">
         <Button onClick={onReset} variant="gradient" className="w-full">
           <RotateCw className="h-4 w-4" />
-          New Test
+          <T k="New Test" />
         </Button>
       </div>
     </div>

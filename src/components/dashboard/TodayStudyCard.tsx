@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import Link from "next/link"
 import { RotateCcw, BookOpen, Brain, Mic, FileText, ChevronRight } from "lucide-react"
 
@@ -112,7 +114,7 @@ export function TodayStudyCard({
           <Mic className="h-4 w-4" />
         </div>
         <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">
-          Today&apos;s Study
+          <T k="Today's Study" />
         </h2>
       </div>
 

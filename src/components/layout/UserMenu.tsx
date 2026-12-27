@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useState } from "react"
 import { useSession, signOut } from "next-auth/react"
 import { LogOut, ShieldCheck, User } from "lucide-react"
@@ -20,7 +22,7 @@ export function UserMenu() {
         href="/login"
         className="rounded-xl bg-primary-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-700 active:scale-95"
       >
-        Sign In
+        <T k="Sign In" />
       </Link>
     )
   }
@@ -76,7 +78,7 @@ export function UserMenu() {
                 className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-50 active:scale-[0.98]"
               >
                 <LogOut className="h-4 w-4" />
-                Sign Out
+                <T k="Sign Out" />
               </button>
             </motion.div>
           </>

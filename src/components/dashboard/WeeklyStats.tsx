@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { BarChart3 } from "lucide-react"
 
 interface WeeklyStatsData {
@@ -30,7 +32,7 @@ export function WeeklyStats({
     return (
       <div className="card-base h-full flex flex-col">
         <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-slate-500">
-          Weekly Activity
+          <T k="Weekly Activity" />
         </h2>
         <div className="flex flex-1 flex-col items-center justify-center py-6 text-center">
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-50 text-slate-400">
@@ -51,24 +53,24 @@ export function WeeklyStats({
   return (
     <div className="card-base h-full flex flex-col">
       <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-slate-500">
-        Weekly Activity
+        <T k="Weekly Activity" />
       </h2>
 
       {/* Stats row */}
       <div className="mb-6 grid grid-cols-3 gap-2 divide-x divide-slate-200">
         <div className="text-center">
           <p className="font-display text-xl font-bold text-slate-900">{stats.cardsReviewed}</p>
-          <p className="text-[10px] uppercase text-slate-500">Cards</p>
+          <p className="text-[10px] uppercase text-slate-500"><T k="Cards" /></p>
         </div>
         <div className="text-center">
           <p className="font-display text-xl font-bold text-slate-900">{stats.questionsAnswered}</p>
-          <p className="text-[10px] uppercase text-slate-500">Questions</p>
+          <p className="text-[10px] uppercase text-slate-500"><T k="Questions" /></p>
         </div>
         <div className="text-center">
           <p className="font-display text-xl font-bold text-slate-900">
             {stats.accuracy != null ? `${stats.accuracy}%` : "-"}
           </p>
-          <p className="text-[10px] uppercase text-slate-500">Accuracy</p>
+          <p className="text-[10px] uppercase text-slate-500"><T k="Accuracy" /></p>
         </div>
       </div>
 
@@ -94,7 +96,7 @@ export function WeeklyStats({
               
               {/* Tooltip */}
               <div className="pointer-events-none absolute -top-8 hidden whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white opacity-0 group-hover:block group-hover:opacity-100">
-                {day.count} cards
+                {day.count}{" "}<T k="cards" />
               </div>
             </div>
           )

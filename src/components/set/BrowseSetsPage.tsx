@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { api } from "@/lib/trpc-provider"
 import { SetCard } from "@/components/set/SetCard"
 import { Header } from "@/components/layout/Header"
@@ -21,10 +23,10 @@ export function BrowseSetsPage() {
         <section className="mb-8 overflow-hidden rounded-2xl border border-primary-100 bg-primary-50 p-6 sm:p-8">
           <div className="relative z-10">
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary-600">
-              Learn
+              <T k="Learn" />
             </p>
             <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Browse Korean Sets
+              <T k="Browse Korean Sets" />
             </h1>
             <p className="mt-1.5 max-w-xl text-sm text-slate-600">
               Find a focused set and start learning with flashcards, quizzes, and more.
@@ -43,13 +45,13 @@ export function BrowseSetsPage() {
             <div className="mb-3 flex items-end justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
-                  Continue learning
+                  <T k="Continue learning" />
                 </p>
-                <h2 className="mt-1 text-lg font-bold text-slate-900">My Sets</h2>
+                <h2 className="mt-1 text-lg font-bold text-slate-900"><T k="My Sets" /></h2>
               </div>
               <Link href="/my-sets">
                 <Button variant="ghost" size="sm">
-                  View all
+                  <T k="View all" />
                 </Button>
               </Link>
             </div>
@@ -74,7 +76,7 @@ export function BrowseSetsPage() {
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">
                 Build your library
               </p>
-              <h2 className="mt-1 text-lg font-bold text-slate-900">All Sets</h2>
+              <h2 className="mt-1 text-lg font-bold text-slate-900"><T k="All Sets" /></h2>
             </div>
             {canPublish && (
               <Link href="/set/new?public=1">
@@ -94,7 +96,7 @@ export function BrowseSetsPage() {
           ) : browseSets.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 py-16 text-center">
               <BookOpen className="mb-3 h-10 w-10 text-slate-300" />
-              <p className="text-lg font-medium text-slate-500">No sets yet</p>
+              <p className="text-lg font-medium text-slate-500"><T k="No sets yet" /></p>
               <p className="text-sm text-slate-400">Create the first flashcard set!</p>
             </div>
           ) : (

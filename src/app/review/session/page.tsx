@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useRouter } from "next/navigation"
 import { api } from "@/lib/trpc-provider"
 import { Header } from "@/components/layout/Header"
@@ -318,12 +320,12 @@ export default function ReviewSessionPage() {
               <div className="absolute inset-0 backface-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
                 <div className="flex h-full flex-col items-center justify-center text-center">
                   <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500">
-                    Term
+                    <T k="Term" />
                   </p>
                   <p className="text-xl font-semibold text-slate-900 whitespace-pre-wrap">
                     <MathText text={currentCard?.term ?? ""} />
                   </p>
-                  <p className="mt-6 text-xs text-slate-400">Tap to flip</p>
+                  <p className="mt-6 text-xs text-slate-400"><T k="Tap to flip" /></p>
                 </div>
                 {currentCard && (
                   <div className="absolute bottom-4 right-4">
@@ -335,12 +337,12 @@ export default function ReviewSessionPage() {
               <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
                 <div className="flex h-full flex-col items-center justify-center text-center">
                   <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500">
-                    Definition
+                    <T k="Definition" />
                   </p>
                   <p className="text-xl font-semibold text-slate-900 whitespace-pre-wrap">
                     <MathText text={currentCard?.definition ?? ""} />
                   </p>
-                  <p className="mt-6 text-xs text-slate-400">Tap to flip back</p>
+                  <p className="mt-6 text-xs text-slate-400"><T k="Tap to flip back" /></p>
                 </div>
                 {currentCard && (
                   <div className="absolute bottom-4 right-4">

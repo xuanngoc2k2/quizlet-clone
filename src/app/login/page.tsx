@@ -1,3 +1,4 @@
+import { T } from "@/lib/i18n"
 import { signIn } from "@/lib/auth"
 import { GraduationCap } from "lucide-react"
 import type { Metadata } from "next"
@@ -13,8 +14,8 @@ export default function LoginPage() {
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary-100 text-primary-600">
           <GraduationCap className="h-8 w-8" />
         </div>
-        <h1 className="mb-2 font-display text-2xl font-bold">Welcome to TOPIK</h1>
-        <p className="mb-8 text-sm text-gray-500">Sign in to sync your study progress across devices.</p>
+        <h1 className="mb-2 font-display text-2xl font-bold"><T k="Welcome to TOPIK" /></h1>
+        <p className="mb-8 text-sm text-gray-500"><T k="Sign in to sync your study progress across devices." /></p>
 
         <form
           action={async () => {
@@ -44,7 +45,7 @@ export default function LoginPage() {
                 fill="#EA4335"
               />
             </svg>
-            Continue with Google
+            <T k="Continue with Google" />
           </button>
         </form>
       </div>

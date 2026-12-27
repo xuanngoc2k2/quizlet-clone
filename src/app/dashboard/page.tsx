@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
@@ -95,8 +97,8 @@ export default function DashboardPage() {
           {/* ── Row 1: Today's Study + TOPIK Goal ─────────────── */}
           <section>
             <div className="mb-3">
-              <p className="section-kicker">Today</p>
-              <h2 className="mt-1 text-lg font-bold text-slate-900">Your learning plan</h2>
+              <p className="section-kicker"><T k="Today" /></p>
+              <h2 className="mt-1 text-lg font-bold text-slate-900"><T k="Your learning plan" /></h2>
             </div>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <TodayStudyCard
@@ -112,8 +114,8 @@ export default function DashboardPage() {
           {/* ── Today's Progress ───────────────────────────────── */}
           <section>
             <div className="mb-3">
-              <p className="section-kicker">Momentum</p>
-              <h2 className="mt-1 text-lg font-bold text-slate-900">Learning progress</h2>
+              <p className="section-kicker"><T k="Momentum" /></p>
+              <h2 className="mt-1 text-lg font-bold text-slate-900"><T k="Learning progress" /></h2>
             </div>
             <TodayProgress
               completedTasks={today?.completedTasks ?? 0}

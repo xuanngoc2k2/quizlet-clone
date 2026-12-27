@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { CheckCircle2 } from "lucide-react"
 
 interface TodayProgressProps {
@@ -37,7 +39,7 @@ export function TodayProgress({
             className={`h-4 w-4 ${isComplete ? "text-emerald-500" : "text-slate-400"}`}
           />
           <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">
-            Today&apos;s Progress
+            <T k="Today's Progress" />
           </h2>
         </div>
         <span
@@ -64,7 +66,7 @@ export function TodayProgress({
       {/* Task count */}
       <p className="text-xs text-slate-500">
         {totalTasks === 0 ? (
-          "No tasks scheduled for today"
+          <T k="No tasks scheduled for today" />
         ) : isComplete ? (
           <span className="font-semibold text-emerald-600">
             🎉 All {totalTasks} tasks completed!

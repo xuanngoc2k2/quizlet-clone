@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { api } from "@/lib/trpc-provider"
 import { useStudyEngine } from "@/hooks/useStudyEngine"
@@ -68,7 +70,7 @@ export default function AdaptiveStudyPage() {
       <div className="flex min-h-screen-safe flex-col">
         <Header />
         <main className="flex flex-1 items-center justify-center px-4">
-          <p className="text-slate-500">No cards in this set</p>
+          <p className="text-slate-500"><T k="No cards in this set" /></p>
         </main>
         <BottomNav />
       </div>
@@ -83,7 +85,7 @@ export default function AdaptiveStudyPage() {
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-emerald-500 shadow-lg">
             <Sparkles className="h-8 w-8 text-white" />
           </div>
-          <h2 className="font-display text-2xl font-bold text-slate-900">Complete!</h2>
+          <h2 className="font-display text-2xl font-bold text-slate-900"><T k="Complete!" /></h2>
           <div className="mt-4 flex items-center gap-4">
             <span className="flex items-center gap-1.5 text-emerald-600">
               <CheckCircle2 className="h-5 w-5" />
@@ -98,10 +100,10 @@ export default function AdaptiveStudyPage() {
           <div className="mt-8 flex gap-3">
             <Button onClick={engine.reset} variant="secondary">
               <RotateCw className="h-4 w-4" />
-              Study Again
+              <T k="Study Again" />
             </Button>
             <Button onClick={() => router.push(`/set/${id}`)} variant="gradient">
-              Back to Set
+              <T k="Back to Set" />
             </Button>
           </div>
         </main>
@@ -143,14 +145,14 @@ export default function AdaptiveStudyPage() {
                 >
                   <div className="absolute inset-0 backface-hidden rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
                     <div className="flex h-full flex-col items-center justify-center text-center">
-                      <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500">Term</p>
+                      <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500"><T k="Term" /></p>
                       <p className="text-xl font-semibold text-slate-900 whitespace-pre-wrap"><MathText text={engine.currentCard?.term ?? ""} /></p>
-                      <p className="mt-6 text-xs text-slate-400">Tap to flip</p>
+                      <p className="mt-6 text-xs text-slate-400"><T k="Tap to flip" /></p>
                     </div>
                   </div>
                   <div className="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl border border-slate-200 bg-white p-8 shadow-lg">
                     <div className="flex h-full flex-col items-center justify-center text-center">
-                      <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500">Definition</p>
+                      <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500"><T k="Definition" /></p>
                       <p className="text-xl font-semibold text-slate-900 whitespace-pre-wrap"><MathText text={engine.currentCard?.definition ?? ""} /></p>
                     </div>
                     {engine.currentCard && (

@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useEffect } from "react"
 import { Button } from "@/components/ui/Button"
 import { AlertCircle } from "lucide-react"
@@ -27,7 +29,7 @@ export default function DashboardError({
         </p>
       </div>
       <Button onClick={() => reset()} variant="secondary">
-        Try again
+        <T k="Try again" />
       </Button>
     </div>
   )

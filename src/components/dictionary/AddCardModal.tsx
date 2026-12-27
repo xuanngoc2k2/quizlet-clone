@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useEffect, useState } from "react"
 import { AlertCircle, CheckCircle2, FolderPlus, LogIn, Plus } from "lucide-react"
 import { useSession } from "next-auth/react"
@@ -117,7 +119,7 @@ export function AddCardModal({
           <p className="text-lg font-medium text-primary-500">Sign in to add cards to sets</p>
           <p className="text-sm text-primary-400">Your sets are saved to your account</p>
           <Link href="/login">
-            <Button variant="primary">Sign in</Button>
+            <Button variant="primary"><T k="Sign in" /></Button>
           </Link>
         </div>
       ) : (

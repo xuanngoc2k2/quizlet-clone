@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useParams, useRouter } from "next/navigation"
 import { useState } from "react"
 import { api } from "@/lib/trpc-provider"
@@ -58,12 +60,12 @@ export default function EditSetPage() {
       <div className="flex min-h-screen-safe flex-col">
         <Header />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 pt-6 sm:px-6 md:px-8">
-          <h1 className="mb-4 font-display text-2xl font-bold text-slate-900">Edit Set</h1>
+          <h1 className="mb-4 font-display text-2xl font-bold text-slate-900"><T k="Edit Set" /></h1>
           <p className="mb-6 text-slate-500">
             You can&apos;t edit this set. Only the creator can make changes.
           </p>
           <Link href={`/set/${set.id}`}>
-            <Button variant="secondary">Back to set</Button>
+            <Button variant="secondary"><T k="Back to set" /></Button>
           </Link>
         </main>
         <BottomNav />
@@ -75,7 +77,7 @@ export default function EditSetPage() {
     <div className="flex min-h-screen-safe flex-col">
       <Header />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 pt-6 sm:px-6 md:px-8">
-        <h1 className="mb-6 font-display text-2xl font-bold text-slate-900">Edit Set</h1>
+        <h1 className="mb-6 font-display text-2xl font-bold text-slate-900"><T k="Edit Set" /></h1>
         <SetForm
           initialTitle={set.title}
           initialDescription={set.description ?? ""}

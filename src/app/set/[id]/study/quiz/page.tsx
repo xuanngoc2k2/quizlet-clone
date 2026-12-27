@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { api } from "@/lib/trpc-provider"
 import { Header } from "@/components/layout/Header"
@@ -96,7 +98,7 @@ export default function QuizPage() {
       <div className="flex min-h-screen-safe flex-col">
         <Header />
         <main className="flex flex-1 items-center justify-center px-4">
-          <p className="text-slate-500">No cards in this set</p>
+          <p className="text-slate-500"><T k="No cards in this set" /></p>
         </main>
         <BottomNav />
       </div>
@@ -111,7 +113,7 @@ export default function QuizPage() {
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-emerald-500 shadow-lg">
             <Sparkles className="h-8 w-8 text-white" />
           </div>
-          <h2 className="font-display text-2xl font-bold text-slate-900">Quiz Complete!</h2>
+          <h2 className="font-display text-2xl font-bold text-slate-900"><T k="Quiz Complete!" /></h2>
           <div className="mt-4 flex items-center gap-4">
             <span className="flex items-center gap-1.5 text-emerald-600">
               <CheckCircle2 className="h-5 w-5" />
@@ -124,15 +126,15 @@ export default function QuizPage() {
             </span>
           </div>
           <p className="mt-2 text-sm text-slate-500">
-            Time: {Math.floor(elapsed / 60)}m {elapsed % 60}s
+            <T k="Time:" />{" "}{Math.floor(elapsed / 60)}m {elapsed % 60}s
           </p>
           <div className="mt-8 flex gap-3">
             <Button onClick={() => { setCurrentQ(0); setCorrect(0); setIncorrect(0); setFinished(false); setSelected(null); setElapsed(0) }} variant="secondary">
               <RotateCw className="h-4 w-4" />
-              Retry
+              <T k="Retry" />
             </Button>
             <Button onClick={() => router.push(`/set/${id}`)} variant="gradient">
-              Back to Set
+              <T k="Back to Set" />
             </Button>
           </div>
         </main>
@@ -152,9 +154,9 @@ export default function QuizPage() {
         </div>
 
         <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500">Term</p>
+          <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500"><T k="Term" /></p>
           <p className="text-xl font-semibold text-slate-900">{q.prompt}</p>
-          <p className="mt-2 text-xs text-slate-500">Choose the correct definition</p>
+          <p className="mt-2 text-xs text-slate-500"><T k="Choose the correct definition" /></p>
         </div>
 
         <div className="flex flex-col gap-3">
@@ -178,7 +180,7 @@ export default function QuizPage() {
 
         {selected && (
           <Button onClick={handleNext} variant="gradient" className="mt-6 w-full">
-            {currentQ + 1 >= questions.length ? "See Results" : "Next"}
+            {currentQ + 1 >= questions.length ? <T k="See Results" /> : <T k="Next" />}
           </Button>
         )}
       </main>

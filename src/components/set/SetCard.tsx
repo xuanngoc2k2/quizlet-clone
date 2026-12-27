@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import Link from "next/link"
 import { BookOpen } from "lucide-react"
 
@@ -66,7 +68,7 @@ export function SetCard({ id, title, description, cardCount, graduatedCount = 0 
           )}
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-400">
             <span>
-              {cardCount} {cardCount === 1 ? "card" : "cards"}
+              {cardCount} {cardCount === 1 ? "card" : <T k="cards" />}
             </span>
             {graduatedCount > 0 && (
               <span className={progress >= 100 ? "text-green-500" : "text-yellow-500"}>

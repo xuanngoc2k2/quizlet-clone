@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useEffect, useState } from "react"
 import { useSession } from "next-auth/react"
 import { api } from "@/lib/trpc-provider"
@@ -135,7 +137,7 @@ export function SetTestGenerator({ presetSetId }: { presetSetId?: string }) {
             }`}
           >
             <Compass className="h-3.5 w-3.5" />
-            Browse Sets
+            <T k="Browse Sets" />
           </button>
         </div>
       )}

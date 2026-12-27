@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import Link from "next/link"
 import { Brain, FileText, ChevronRight, History } from "lucide-react"
 
@@ -34,13 +36,13 @@ export function RecentActivity({
     return (
       <div className="card-base">
         <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-slate-500">
-          Recent Tests
+          <T k="Recent Tests" />
         </h2>
         <div className="flex flex-col items-center justify-center py-6 text-center">
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-50 text-slate-400">
             <History className="h-6 w-6" />
           </div>
-          <p className="font-semibold text-slate-900">No recent tests</p>
+          <p className="font-semibold text-slate-900"><T k="No recent tests" /></p>
           <p className="mt-1 text-sm text-slate-500">
             Take a practice test to see your history here.
           </p>
@@ -53,13 +55,13 @@ export function RecentActivity({
     <div className="card-base">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500">
-          Recent Tests
+          <T k="Recent Tests" />
         </h2>
         <Link
           href="/test"
           className="flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-700 transition-colors"
         >
-          Take a Test <ChevronRight className="h-3 w-3" />
+          <T k="Take a Test" />{" "}<ChevronRight className="h-3 w-3" />
         </Link>
       </div>
 

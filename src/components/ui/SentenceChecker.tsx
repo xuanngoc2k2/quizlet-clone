@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useState } from "react"
 import { api } from "@/lib/trpc-provider"
 import { Button } from "./Button"
@@ -114,7 +116,7 @@ export function SentenceChecker({ defaultSentence = "" }: SentenceCheckerProps) 
             <div className="mt-4 space-y-3">
               <div className="flex gap-3">
                 <div className="flex flex-1 flex-col items-center rounded-xl bg-primary-50 p-2.5">
-                  <span className="text-xs font-medium text-primary-500">Grammar</span>
+                  <span className="text-xs font-medium text-primary-500"><T k="Grammar" /></span>
                   <span className="text-lg font-bold text-primary-700">{result.grammarScore}/10</span>
                 </div>
                 <div className="flex flex-1 flex-col items-center rounded-xl bg-primary-50 p-2.5">

@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useState } from "react"
 import { api } from "@/lib/trpc-provider"
 import { Button } from "./Button"
@@ -192,7 +194,7 @@ export function WordPractice({ term, definition }: WordPracticeProps) {
               <div className="mt-3 space-y-2">
                 <div className="flex gap-2">
                   <div className="flex flex-1 flex-col items-center rounded-xl bg-primary-50 p-2">
-                    <span className="text-xs text-primary-500">Grammar</span>
+                    <span className="text-xs text-primary-500"><T k="Grammar" /></span>
                     <span className="text-base font-bold text-primary-700">{result.grammarScore}/10</span>
                   </div>
                   <div className="flex flex-1 flex-col items-center rounded-xl bg-primary-50 p-2">

@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { api } from "@/lib/trpc-provider"
 import { SetCard } from "@/components/set/SetCard"
 import { Header } from "@/components/layout/Header"
@@ -19,13 +21,13 @@ export default function MySetsPage() {
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-24 pt-5 sm:px-6 md:px-8 lg:pt-7">
         <div className="mb-5 flex items-end justify-between gap-4">
           <div>
-            <p className="section-kicker">Learn</p>
-            <h1 className="mt-1 font-display text-2xl font-bold text-slate-900">My Sets</h1>
+            <p className="section-kicker"><T k="Learn" /></p>
+            <h1 className="mt-1 font-display text-2xl font-bold text-slate-900"><T k="My Sets" /></h1>
           </div>
           <Link href="/set/new">
             <Button variant="primary" size="sm">
               <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Create Set</span>
+              <span className="hidden sm:inline"><T k="Create Set" /></span>
             </Button>
           </Link>
         </div>
@@ -36,7 +38,7 @@ export default function MySetsPage() {
             <p className="text-lg font-medium text-slate-500">Sign in to see your sets</p>
             <p className="mb-6 text-sm text-slate-500">Your sets are synced to your account</p>
             <Link href="/login">
-              <Button variant="primary">Sign in</Button>
+              <Button variant="primary"><T k="Sign in" /></Button>
             </Link>
           </div>
         ) : isLoading ? (
@@ -48,7 +50,7 @@ export default function MySetsPage() {
         ) : mySets?.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 py-16 text-center">
             <BookOpen className="mb-3 h-10 w-10 text-slate-400" />
-            <p className="text-lg font-medium text-slate-500">No sets yet</p>
+            <p className="text-lg font-medium text-slate-500"><T k="No sets yet" /></p>
             <p className="text-sm text-slate-500">Sets you create will appear here</p>
           </div>
         ) : (

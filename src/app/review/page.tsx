@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { api } from "@/lib/trpc-provider"
 import { Header } from "@/components/layout/Header"
 import { BottomNav } from "@/components/layout/BottomNav"
@@ -74,7 +76,7 @@ export default function ReviewDashboardPage() {
             <div>
               <div className="mb-2 flex items-center gap-2">
                 <Brain className="h-6 w-6" />
-                <h1 className="font-display text-2xl font-bold">Daily Review</h1>
+                <h1 className="font-display text-2xl font-bold"><T k="Daily Review" /></h1>
               </div>
               <p className="text-sm text-white/80">
                 Ôn tập thẻ từ tất cả set trong một phiên

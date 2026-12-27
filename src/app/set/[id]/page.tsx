@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { api } from "@/lib/trpc-provider"
@@ -51,7 +53,7 @@ export default function ViewSetPage() {
       <div className="flex min-h-screen-safe flex-col">
         <Header />
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6 md:px-8 pb-24 pt-6">
-          <p className="text-slate-500">Set not found</p>
+          <p className="text-slate-500"><T k="Set not found" /></p>
         </main>
         <BottomNav />
       </div>
@@ -66,7 +68,7 @@ export default function ViewSetPage() {
           <div className="flex items-center gap-2">
             <GraduationCap className="h-5 w-5 text-primary-100" />
             <span className="text-sm font-medium text-primary-100">
-              {set.cards.length} {set.cards.length === 1 ? "card" : "cards"}
+              {set.cards.length} {set.cards.length === 1 ? "card" : <T k="cards" />}
             </span>
           </div>
           <h1 className="mt-2 font-display text-2xl font-bold">{set.title}</h1>
@@ -79,7 +81,7 @@ export default function ViewSetPage() {
           <Link href={`/set/${id}/study`}>
             <Button variant="gradient" size="lg">
               <GraduationCap className="h-4 w-4" />
-              Study
+              <T k="Study" />
             </Button>
           </Link>
           <Link href={`/test?mode=set&setId=${id}`}>
@@ -93,18 +95,18 @@ export default function ViewSetPage() {
               <Link href={`/set/${id}/edit`}>
                 <Button variant="secondary">
                   <PenLine className="h-4 w-4" />
-                  Edit
+                  <T k="Edit" />
                 </Button>
               </Link>
               <Button variant="danger" onClick={() => setShowDelete(true)}>
                 <Trash2 className="h-4 w-4" />
-                Delete
+                <T k="Delete" />
               </Button>
             </>
           )}
         </div>
 
-        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Cards</h2>
+        <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500"><T k="Cards" /></h2>
         <div className="flex flex-col gap-2">
           {set.cards.map((card, i) => {
             const isGrammar = card.type === "grammar"
@@ -135,7 +137,7 @@ export default function ViewSetPage() {
                         ? "bg-amber-200/60 text-amber-700"
                         : "bg-indigo-100 text-indigo-600"
                     }`}>
-                      {isGrammar ? "Grammar" : "Vocab"}
+                      {isGrammar ? <T k="Grammar" /> : <T k="Vocab" />}
                     </span>
                   </div>
                   <span className="text-primary-600 whitespace-pre-wrap"><MathText text={card.definition} /></span>
@@ -146,7 +148,7 @@ export default function ViewSetPage() {
         </div>
 
         <div className="mt-8 space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">Writing Practice</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500"><T k="Writing Practice" /></h2>
           {set.cards.map((card) => (
             <WordPractice key={card.id} term={card.term} definition={card.definition} />
           ))}
@@ -164,11 +166,11 @@ export default function ViewSetPage() {
         </p>
         <div className="flex gap-3">
           <Button variant="secondary" className="flex-1" onClick={() => setShowDelete(false)}>
-            Cancel
+            <T k="Cancel" />
           </Button>
           <Button variant="danger" className="flex-1" onClick={handleDelete} loading={deleteSet.isLoading}>
             <Trash2 className="h-4 w-4" />
-            Delete
+            <T k="Delete" />
           </Button>
         </div>
       </Modal>

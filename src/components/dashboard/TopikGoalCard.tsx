@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useState } from "react"
 import { api } from "@/lib/trpc-provider"
 import { Button } from "@/components/ui/Button"
@@ -184,7 +186,7 @@ function GoalEditModal({
               onClick={onClose}
               className="flex-1"
             >
-              Cancel
+              <T k="Cancel" />
             </Button>
             <Button
               type="submit"
@@ -319,7 +321,7 @@ export function TopikGoalCard({ goal, isLoading }: TopikGoalCardProps) {
             {levelLabel}
           </p>
           <p className="text-sm text-slate-500">
-            Target Level{" "}
+            <T k="Target Level" />{" "}
             <span className="font-semibold text-slate-700">{goal.targetLevel}</span>
             {goal.currentLevel != null && (
               <> · Current Level <span className="font-semibold text-slate-700">{goal.currentLevel}</span></>

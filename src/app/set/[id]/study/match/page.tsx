@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { api } from "@/lib/trpc-provider"
 import { Header } from "@/components/layout/Header"
@@ -127,18 +129,18 @@ export default function MatchPage() {
             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-emerald-500 shadow-lg">
               <Sparkles className="h-8 w-8 text-white" />
             </div>
-            <h2 className="font-display text-2xl font-bold text-slate-900">Match Complete!</h2>
+            <h2 className="font-display text-2xl font-bold text-slate-900"><T k="Match Complete!" /></h2>
             <p className="mt-2 text-sm text-slate-500">
-              Time: {Math.floor(elapsed / 60)}m {elapsed % 60}s
+              <T k="Time:" />{" "}{Math.floor(elapsed / 60)}m {elapsed % 60}s
             </p>
             <p className="text-sm text-slate-500">{matchedIds.size / 2} pairs matched</p>
             <div className="mt-8 flex gap-3">
               <Button onClick={handleRetry} variant="secondary">
                 <RotateCw className="h-4 w-4" />
-                Play Again
+                <T k="Play Again" />
               </Button>
               <Button onClick={() => router.push(`/set/${id}`)} variant="gradient">
-                Back to Set
+                <T k="Back to Set" />
               </Button>
             </div>
           </div>

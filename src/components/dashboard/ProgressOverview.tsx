@@ -1,5 +1,7 @@
 "use client"
 
+import { T } from "@/lib/i18n"
+
 import { BookOpen, Ear, FileText, SpellCheck } from "lucide-react"
 
 interface SkillProgress {
@@ -94,7 +96,7 @@ export function ProgressOverview({ progress, isLoading }: ProgressOverviewProps)
   return (
     <div className="card-base">
       <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-slate-500">
-        Progress Overview
+        <T k="Progress Overview" />
       </h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <SkillCard
