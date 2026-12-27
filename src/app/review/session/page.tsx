@@ -109,6 +109,8 @@ export default function ReviewSessionPage() {
     if (currentCard && !isComplete) {
       playAudio(currentCard.term)
     }
+    // Đổi thẻ hoặc rời trang thì dừng tiếng đang đọc
+    return () => audioRef.current?.pause()
   }, [currentIndex, currentCard, isComplete, playAudio])
 
   const handleReview = useCallback(
