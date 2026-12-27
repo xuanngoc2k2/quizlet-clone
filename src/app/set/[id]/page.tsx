@@ -90,6 +90,12 @@ export default function ViewSetPage() {
               Set Test
             </Button>
           </Link>
+          <Link href={`/set/${id}/eps`}>
+            <Button variant="secondary">
+              <BookMarked className="h-4 w-4" />
+              EPS Test
+            </Button>
+          </Link>
           {canEdit && (
             <>
               <Link href={`/set/${id}/edit`}>

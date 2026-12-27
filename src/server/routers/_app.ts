@@ -12,6 +12,7 @@ import { writingRouter } from "./writing"
 import { writing51Router } from "./writing51"
 import { writing54Router } from "./writing54"
 import { adminRouter } from "./admin"
+import { epsTestRouter } from "./eps-test"
 
 export const appRouter = router({
   sets: setsRouter,
@@ -27,6 +28,7 @@ export const appRouter = router({
   writing51: writing51Router,
   writing54: writing54Router,
   admin: adminRouter,
+  epsTest: epsTestRouter,
 })
 
 export type AppRouter = typeof appRouter

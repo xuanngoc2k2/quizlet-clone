@@ -8,6 +8,8 @@ export type GeminiOptions = {
   maxTokens?: number
   userText?: string
   responseMimeType?: "application/json"
+  /** Tổng thời gian tối đa cho mọi lần thử key. Bỏ trống: không giới hạn. */
+  timeoutMs?: number
 }
 
 function getGeminiApiKeys() {
@@ -38,7 +40,8 @@ function isRetryableGeminiError(status: number) {
   return status === 429 || status === 500 || status === 502 || status === 503 || status === 504
 }
 
-async function requestGemini(body: object, source: string) {
+async function requestGemini(body: object, source: string, timeoutMs?: number) {
+  const signal = timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined
   const apiKeys = getGeminiApiKeys()
   let lastError = ""
 
@@ -48,6 +51,7 @@ async function requestGemini(body: object, source: string) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
+        ...(signal ? { signal } : {}),
       })
 
       if (res.ok) return res.json()
@@ -81,13 +85,13 @@ async function requestGemini(body: object, source: string) {
 }
 
 export async function callGeminiRaw(prompt: string, opts: GeminiOptions = {}) {
-  const { temperature = 0.3, maxTokens = 4096, userText, responseMimeType } = opts
+  const { temperature = 0.3, maxTokens = 4096, userText, responseMimeType, timeoutMs } = opts
   const parts = userText ? [{ text: prompt }, { text: userText }] : [{ text: prompt }]
 
   const data = await requestGemini({
     contents: [{ parts }],
     generationConfig: { temperature, maxOutputTokens: maxTokens, responseMimeType },
-  }, "Gemini")
+  }, "Gemini", timeoutMs)
   const candidate = data?.candidates?.[0]
   if (!candidate) {
     const finishReason = data?.candidates?.[0]?.finishReason ?? "unknown"

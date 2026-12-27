@@ -25,6 +25,7 @@ model User {
   sets             FlashcardSet[]
   cardProgress     CardProgress[]
   testHistories    TestHistory[]
+  epsTests         EpsTest[]
   studyActivities  StudyActivity[]
   topikGoal        UserTopikGoal?
   writingQuestions WritingQuestion53[]
@@ -352,4 +353,43 @@ model WritingAttempt51 {
   @@index([questionId])
   @@index([deviceId])
   @@index([userId])
+}
+
+// ─── EPS Vocabulary Test ─────────────────────────────────────────────────────
+
+model EpsTest {
+  id            String       @id @default(cuid())
+  userId        String
+  deviceId      String
+  setId         String
+  setTitle      String
+  seq           Int
+  status        String       @default("GENERATING")
+  requestId     String
+  targetCardIds Json
+  priorCounts   Json
+  forcedRepeats Int          @default(0)
+  questions     Json?
+  createdAt     DateTime     @default(now())
+  deletedAt     DateTime?
+  attempts      EpsAttempt[]
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, setId, seq])
+  @@unique([userId, requestId])
+}
+
+model EpsAttempt {
+  id        String   @id @default(cuid())
+  testId    String
+  userId    String
+  answers   Json
+  results   Json
+  correct   Int
+  total     Int
+  createdAt DateTime @default(now())
+  test      EpsTest  @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  @@index([testId])
+  @@index([userId, createdAt])
 }
